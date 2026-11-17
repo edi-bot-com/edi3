@@ -1,0 +1,2256 @@
+{
+	"Edi3": {
+		"EN": "Message",
+		"DE": "Nachricht",
+		"FR": "Message",
+		"IT": "Messaggio"
+	},
+	"Edi3CountryOptionAR": {
+		"EN": "Argetinia",
+		"DE": "Argentinien",
+		"FR": "Argentine",
+		"IT": "Argentina"
+	},
+	"Edi3CountryOptionAT": {
+		"EN": "Austria",
+		"DE": "Österreich",
+		"FR": "L'Autriche",
+		"IT": "Austria"
+	},
+	"Edi3CountryOptionAU": {
+		"EN": "Australia",
+		"DE": "Australien",
+		"FR": "Australie",
+		"IT": "Australia"
+	},
+	"Edi3CountryOptionBA": {
+		"EN": "Bosnian Herzegowina",
+		"DE": "Bosnien Herzegowina",
+		"FR": "Bosnie-Herzégovine",
+		"IT": "Bosnia Erzegovina"
+	},
+	"Edi3CountryOptionBE": {
+		"EN": "Belgique",
+		"DE": "Belgien",
+		"FR": "Belgique",
+		"IT": "Belgio"
+	},
+	"Edi3CountryOptionBG": {
+		"EN": "Bulgaria",
+		"DE": "Bulgarien",
+		"FR": "Bulgarie",
+		"IT": "Bulgaria"
+	},
+	"Edi3CountryOptionBR": {
+		"EN": "Brazil",
+		"DE": "Brasilien",
+		"FR": "Brésil",
+		"IT": "Brasile"
+	},
+	"Edi3CountryOptionBY": {
+		"EN": "Belarus",
+		"DE": "Weißrussland",
+		"FR": "Biélorussie",
+		"IT": "Bielorussia"
+	},
+	"Edi3CountryOptionCA": {
+		"EN": "Canada",
+		"DE": "Kanada",
+		"FR": "Canada",
+		"IT": "Canada"
+	},
+	"Edi3CountryOptionCH": {
+		"EN": "Switzerland",
+		"DE": "Schweiz",
+		"FR": "Suisse",
+		"IT": "Svizzera"
+	},
+	"Edi3CountryOptionCL": {
+		"EN": "Chile",
+		"DE": "Chile",
+		"FR": "Chili",
+		"IT": "Chile"
+	},
+	"Edi3CountryOptionCN": {
+		"EN": "China",
+		"DE": "China",
+		"FR": "Chine",
+		"IT": "Cina"
+	},
+	"Edi3CountryOptionCS": {
+		"EN": "Serbia and Montenegro",
+		"DE": "Serbien und Montenegro",
+		"FR": "Serbie et Monténégro",
+		"IT": "Serbia e Montenegro"
+	},
+	"Edi3CountryOptionCU": {
+		"EN": "Cuba",
+		"DE": "Kuba",
+		"FR": "Cuba",
+		"IT": "Cuba"
+	},
+	"Edi3CountryOptionCY": {
+		"EN": "Cyprus",
+		"DE": "Zypern",
+		"FR": "Chypre",
+		"IT": "Cipro"
+	},
+	"Edi3CountryOptionCZ": {
+		"EN": "Czech Republic",
+		"DE": "Tschechien",
+		"FR": "République tchèque",
+		"IT": "Repubblica Ceca"
+	},
+	"Edi3CountryOptionDE": {
+		"EN": "Germany",
+		"DE": "Deutschland",
+		"FR": "Allemagne",
+		"IT": "Germania"
+	},
+	"Edi3CountryOptionDK": {
+		"EN": "Denmark",
+		"DE": "Dänemark",
+		"FR": "Danemark",
+		"IT": "Danimarca"
+	},
+	"Edi3CountryOptionEE": {
+		"EN": "Estonia",
+		"DE": "Estland",
+		"FR": "Estonie",
+		"IT": "Estonia"
+	},
+	"Edi3CountryOptionEG": {
+		"EN": "Egypt",
+		"DE": "Ägypten",
+		"FR": "Egypte",
+		"IT": "Egitto"
+	},
+	"Edi3CountryOptionES": {
+		"EN": "Spain",
+		"DE": "Spanien",
+		"FR": "Espagne",
+		"IT": "Spagna"
+	},
+	"Edi3CountryOptionFI": {
+		"EN": "Finland",
+		"DE": "Finnland",
+		"FR": "Finlande",
+		"IT": "Finlandia"
+	},
+	"Edi3CountryOptionFR": {
+		"EN": "France",
+		"DE": "Frankreich",
+		"FR": "France",
+		"IT": "Francia"
+	},
+	"Edi3CountryOptionGB": {
+		"EN": "United Kingdom",
+		"DE": "Großbritannien",
+		"FR": "Grande Bretagne",
+		"IT": "Gran Bretagna"
+	},
+	"Edi3CountryOptionGE": {
+		"EN": "Georgia",
+		"DE": "Georgien",
+		"FR": "Géorgie",
+		"IT": "Georgia"
+	},
+	"Edi3CountryOptionGL": {
+		"EN": "Greenland",
+		"DE": "Grönland",
+		"FR": "Groenland",
+		"IT": "Groenlandia"
+	},
+	"Edi3CountryOptionGR": {
+		"EN": "Greece",
+		"DE": "Griechenland",
+		"FR": "Grèce",
+		"IT": "Grecia"
+	},
+	"Edi3CountryOptionHK": {
+		"EN": "Hong Kong",
+		"DE": "Hong Kong",
+		"FR": "Hong Kong",
+		"IT": "Hong Kong"
+	},
+	"Edi3CountryOptionHR": {
+		"EN": "Croatia",
+		"DE": "Kroatien",
+		"FR": "Croatie",
+		"IT": "Croazia"
+	},
+	"Edi3CountryOptionHU": {
+		"EN": "Hungary",
+		"DE": "Ungarn",
+		"FR": "Hongrie",
+		"IT": "Ungheria"
+	},
+	"Edi3CountryOptionIE": {
+		"EN": "Ireland",
+		"DE": "Irland",
+		"FR": "Irlande",
+		"IT": "Irlanda"
+	},
+	"Edi3CountryOptionIL": {
+		"EN": "Israel",
+		"DE": "Israel",
+		"FR": "Israël",
+		"IT": "Israele"
+	},
+	"Edi3CountryOptionIN": {
+		"EN": "India",
+		"DE": "Indien",
+		"FR": "Inde",
+		"IT": "India"
+	},
+	"Edi3CountryOptionIS": {
+		"EN": "Iceland",
+		"DE": "Island",
+		"FR": "Islande",
+		"IT": "Islanda"
+	},
+	"Edi3CountryOptionIT": {
+		"EN": "Italy",
+		"DE": "Italien",
+		"FR": "Italie",
+		"IT": "Italia"
+	},
+	"Edi3CountryOptionJP": {
+		"EN": "Japan",
+		"DE": "Japan",
+		"FR": "Japon",
+		"IT": "Giappone"
+	},
+	"Edi3CountryOptionKG": {
+		"EN": "Kyrgyzstan",
+		"DE": "Kirgisistan",
+		"FR": "Kirghizistan",
+		"IT": "Kirghizistan"
+	},
+	"Edi3CountryOptionKR": {
+		"EN": "South Korea",
+		"DE": "Südkorea",
+		"FR": "Corée du Sud",
+		"IT": "Corea del Sud"
+	},
+	"Edi3CountryOptionKZ": {
+		"EN": "Kazakhstan",
+		"DE": "Kasachstan",
+		"FR": "Kazakhstan",
+		"IT": "Kazakistan"
+	},
+	"Edi3CountryOptionLB": {
+		"EN": "Lebanon",
+		"DE": "Libanon",
+		"FR": "Liban",
+		"IT": "Libano"
+	},
+	"Edi3CountryOptionLI": {
+		"EN": "Liechtenstein",
+		"DE": "Liechtenstein",
+		"FR": "Liechtenstein",
+		"IT": "Liechtenstein"
+	},
+	"Edi3CountryOptionLT": {
+		"EN": "Lithuania",
+		"DE": "Litauen",
+		"FR": "Lituanie",
+		"IT": "Lituania"
+	},
+	"Edi3CountryOptionLU": {
+		"EN": "Luxembourg",
+		"DE": "Luxembourg",
+		"FR": "Luxembourg",
+		"IT": "Lussemburgo"
+	},
+	"Edi3CountryOptionLV": {
+		"EN": "Latvia",
+		"DE": "Lettland",
+		"FR": "Lettonie",
+		"IT": "Lettonia"
+	},
+	"Edi3CountryOptionMA": {
+		"EN": "Morocco",
+		"DE": "Marocco",
+		"FR": "Maroc",
+		"IT": "Marocco"
+	},
+	"Edi3CountryOptionMC": {
+		"EN": "Monaco",
+		"DE": "Monaco",
+		"FR": "Monaco",
+		"IT": "Monaco"
+	},
+	"Edi3CountryOptionMD": {
+		"EN": "Moldova",
+		"DE": "Moldawien",
+		"FR": "Moldavie",
+		"IT": "Moldavia"
+	},
+	"Edi3CountryOptionME": {
+		"EN": "Montenegro",
+		"DE": "Montenegro",
+		"FR": "Monténégro",
+		"IT": "Montenegro"
+	},
+	"Edi3CountryOptionMK": {
+		"EN": "Macedonia",
+		"DE": "Mazedonien",
+		"FR": "Macédoine",
+		"IT": "Macedonia"
+	},
+	"Edi3CountryOptionMM": {
+		"EN": "Myanmar",
+		"DE": "Myanmar",
+		"FR": "Birmanie",
+		"IT": "Birmania"
+	},
+	"Edi3CountryOptionMT": {
+		"EN": "Malta",
+		"DE": "Malta",
+		"FR": "Malte",
+		"IT": "Malta"
+	},
+	"Edi3CountryOptionMX": {
+		"EN": "Mexico",
+		"DE": "Mexiko",
+		"FR": "Mexique",
+		"IT": "Messico"
+	},
+	"Edi3CountryOptionMY": {
+		"EN": "Malaysia",
+		"DE": "Malaysia",
+		"FR": "Malaisie",
+		"IT": "Malaysia"
+	},
+	"Edi3CountryOptionNL": {
+		"EN": "Netherlands",
+		"DE": "Niederlande",
+		"FR": "Pays-Bas",
+		"IT": "Olanda"
+	},
+	"Edi3CountryOptionNO": {
+		"EN": "Norway",
+		"DE": "Norwegen",
+		"FR": "Norvège",
+		"IT": "Norvegia"
+	},
+	"Edi3CountryOptionNZ": {
+		"EN": "New Zealand",
+		"DE": "Neuseeland",
+		"FR": "Nouvelle-Zélande",
+		"IT": "Nuova Zelanda"
+	},
+	"Edi3CountryOptionPL": {
+		"EN": "Poland",
+		"DE": "Polen",
+		"FR": "Pologne",
+		"IT": "Polonia"
+	},
+	"Edi3CountryOptionPT": {
+		"EN": "Portugal",
+		"DE": "Portugal",
+		"FR": "Portugal",
+		"IT": "Portogallo"
+	},
+	"Edi3CountryOptionRO": {
+		"EN": "Romania",
+		"DE": "Rumänien",
+		"FR": "Roumanie",
+		"IT": "Romania"
+	},
+	"Edi3CountryOptionRS": {
+		"EN": "Serbia",
+		"DE": "Serbien",
+		"FR": "Serbie",
+		"IT": "Serbia"
+	},
+	"Edi3CountryOptionRU": {
+		"EN": "Russian Federation",
+		"DE": "Russische Föderation",
+		"FR": "Fédération Russe",
+		"IT": "Federazione Russa"
+	},
+	"Edi3CountryOptionSE": {
+		"EN": "Sweden",
+		"DE": "Schweden",
+		"FR": "Suède",
+		"IT": "Svezia"
+	},
+	"Edi3CountryOptionSG": {
+		"EN": "Singapore",
+		"DE": "Singapur",
+		"FR": "Singapour",
+		"IT": "Singapore"
+	},
+	"Edi3CountryOptionSI": {
+		"EN": "Slovenia",
+		"DE": "Slowenien",
+		"FR": "Slovénie",
+		"IT": "Slovenia"
+	},
+	"Edi3CountryOptionSK": {
+		"EN": "Slovakia",
+		"DE": "Slowakei",
+		"FR": "Slovaquie",
+		"IT": "Slovacchia"
+	},
+	"Edi3CountryOptionSM": {
+		"EN": "San Marino",
+		"DE": "San Marino",
+		"FR": "Saint Marin",
+		"IT": "San Marino"
+	},
+	"Edi3CountryOptionTH": {
+		"EN": "Thailand",
+		"DE": "Thailand",
+		"FR": "Thaïlande",
+		"IT": "Tailandia"
+	},
+	"Edi3CountryOptionTJ": {
+		"EN": "Tajikistan",
+		"DE": "Tadschikistan",
+		"FR": "Tadjikistan",
+		"IT": "Tagikistan"
+	},
+	"Edi3CountryOptionTM": {
+		"EN": "Turkmenistan",
+		"DE": "Turkmenistan",
+		"FR": "Turkménistan",
+		"IT": "Turkmenistan"
+	},
+	"Edi3CountryOptionTN": {
+		"EN": "Tunisia",
+		"DE": "Tunesien",
+		"FR": "Tunisie",
+		"IT": "Tunisia"
+	},
+	"Edi3CountryOptionTR": {
+		"EN": "Turkey",
+		"DE": "Türkei",
+		"FR": "Turquie",
+		"IT": "Tacchino"
+	},
+	"Edi3CountryOptionTW": {
+		"EN": "Taiwan",
+		"DE": "Taiwan",
+		"FR": "Taïwan",
+		"IT": "Taiwan"
+	},
+	"Edi3CountryOptionUA": {
+		"EN": "Ukraine",
+		"DE": "Ukraine",
+		"FR": "Ukraine",
+		"IT": "Ucraina"
+	},
+	"Edi3CountryOptionUS": {
+		"EN": "United States",
+		"DE": "Vereinigte Staaten",
+		"FR": "États-Unis",
+		"IT": "Stati Uniti"
+	},
+	"Edi3CountryOptionUZ": {
+		"EN": "Uzbekistan",
+		"DE": "Uzbekistan",
+		"FR": "Ouzbékistan",
+		"IT": "Uzbekistan"
+	},
+	"Edi3CountryOptionVN": {
+		"EN": "Vietnam",
+		"DE": "Vietnam",
+		"FR": "Viêt Nam",
+		"IT": "Vietnam"
+	},
+	"Edi3CountryOptionZA": {
+		"EN": "South Africa",
+		"DE": "Südafrika",
+		"FR": "Afrique du Sud",
+		"IT": "Sud Africa"
+	},
+	"Edi3Currency": {
+		"EN": "Currency",
+		"DE": "Währung",
+		"FR": "Monnaie",
+		"IT": "Valuta"
+	},
+	"Edi3Customer": {
+		"EN": "Customer",
+		"DE": "Kunde",
+		"FR": "Client",
+		"IT": "Cliente"
+	},
+	"Edi3CustomerBilling": {
+		"EN": "Billed company",
+		"DE": "Rechnungsempfänger",
+		"FR": "Destinataire de la facture",
+		"IT": "Destinatario della fattura"
+	},
+	"Edi3Destination": {
+		"EN": "Destination",
+		"DE": "Lieferadresse",
+		"FR": "Adresse de livraison",
+		"IT": "Indirizzo di consegna"
+	},
+	"Edi3Error": {
+		"EN": "Error.",
+		"DE": "Fehler.",
+		"FR": "Erreur.",
+		"IT": "Errore."
+	},
+	"Edi3ErrorMismatch": {
+		"EN": "Data is not allowed.",
+		"DE": "Daten sind nicht zulässig.",
+		"FR": "Les dates ne sont pas autorisées.",
+		"IT": "Le date non sono consentite."
+	},
+	"Edi3ErrorMissing": {
+		"EN": "Data is missing.",
+		"DE": "Daten fehlen.",
+		"FR": "Données manquantes.",
+		"IT": "Dati mancanti."
+	},
+	"Edi3ErrorNotFound": {
+		"EN": "Data was not found.",
+		"DE": "Daten wurden nicht gefunden.",
+		"FR": "Données introuvables.",
+		"IT": "Dati non trovati."
+	},
+	"Edi3Extra": {
+		"EN": "Extra",
+		"DE": "Extra",
+		"FR": "Supplément",
+		"IT": "Extra"
+	},
+	"Edi3ExtraAmount": {
+		"EN": "Amount",
+		"DE": "Betrag",
+		"FR": "Montant",
+		"IT": "Importo"
+	},
+	"Edi3ExtraAmountAdd": {
+		"EN": "Add an amount",
+		"DE": "Betrag hinzufügen",
+		"FR": "Ajouter un montant",
+		"IT": "Aggiungi un importo"
+	},
+	"Edi3ExtraAmounts": {
+		"EN": "Amounts",
+		"DE": "Beträge",
+		"FR": "Montants",
+		"IT": "Importi"
+	},
+	"Edi3ExtraDate": {
+		"EN": "Date",
+		"DE": "Termin",
+		"FR": "Date",
+		"IT": "Data"
+	},
+	"Edi3ExtraDateAdd": {
+		"EN": "Add a date",
+		"DE": "Termin hinzufügen",
+		"FR": "Ajouter une date",
+		"IT": "Aggiungi una data"
+	},
+	"Edi3ExtraDates": {
+		"EN": "Dates",
+		"DE": "Termine",
+		"FR": "Daes",
+		"IT": "Dati"
+	},
+	"Edi3ExtraOptionARTICLE": {
+		"EN": "Article description",
+		"DE": "Artikelbeschreibung",
+		"FR": "Description de l'article",
+		"IT": "Descrizione articolo"
+	},
+	"Edi3ExtraOptionCOMMISION": {
+		"EN": "Commission/reference",
+		"DE": "Kommission/Referenz",
+		"FR": "Commission/référence",
+		"IT": "Commissione/riferimento"
+	},
+	"Edi3ExtraOptionCOMMODITYCODE": {
+		"EN": "Commodity code",
+		"DE": "Statistische Warennr.",
+		"FR": "N° de statistique marchandise",
+		"IT": "N. di statistica merce"
+	},
+	"Edi3ExtraOptionCOMMODITYGROUP": {
+		"EN": "Commodity group",
+		"DE": "Warengruppe",
+		"FR": "Groupe de marchandises",
+		"IT": "Gruppo merci"
+	},
+	"Edi3ExtraOptionCOUNTRYOFORIGIN": {
+		"EN": "Country of origin",
+		"DE": "Herkunftsland",
+		"FR": "Pays d'origine",
+		"IT": "Paese di origine"
+	},
+	"Edi3ExtraOptionCUMULATEDQUANTITY": {
+		"EN": "Cumulated quantity",
+		"DE": "Fortschrittszahl",
+		"FR": "Compte cumulatif",
+		"IT": "Conteggio cumulativo"
+	},
+	"Edi3ExtraOptionCUMULATEDRESET": {
+		"EN": "Reset of the cumulated quantity",
+		"DE": "Rückstellung der Fortschrittszahl",
+		"FR": "Réinitialisation du décompte cumulé",
+		"IT": "Reset del conteggio cumulativo"
+	},
+	"Edi3ExtraOptionCUMULATEDRESETQUANTITY": {
+		"EN": "Cumulated quantity at the reset",
+		"DE": "Fortschrittszahl vor der Rückstellung",
+		"FR": "Compte cumulatif avant la réinitialisation",
+		"IT": "Conteggio cumulativo prima del reset"
+	},
+	"Edi3ExtraOptionCUSTOMERARTICLEID2": {
+		"EN": "Customers article nº 2",
+		"DE": "Kunden-Artikelnr. 2",
+		"FR": "N° d'article client 2",
+		"IT": "N. d'articolo cliente 2"
+	},
+	"Edi3ExtraOptionCUSTOMERBARCODE": {
+		"EN": "Barcode for the customer",
+		"DE": "Barcode für den Kunden",
+		"FR": "Code-barres pour le client",
+		"IT": "Codice a barre per il cliente"
+	},
+	"Edi3ExtraOptionCUSTOMERCOSTCENTER": {
+		"EN": "Cost-center of the customer",
+		"DE": "Kostenstelle des Kunden",
+		"FR": "Centre de coûts du client",
+		"IT": "Centro di costo del cliente"
+	},
+	"Edi3ExtraOptionCUSTOMSCERTIFICATE": {
+		"EN": "Export certificate",
+		"DE": "Exportzeugnis",
+		"FR": "Certificat d'exportation",
+		"IT": "Certificato di esportazione"
+	},
+	"Edi3ExtraOptionCUSTOMSPREFERENCE": {
+		"EN": "Customs preference indicator",
+		"DE": "Zollpräferenzkennzeichen",
+		"FR": "N° de préférence douanière",
+		"IT": "N. di preferenza doganale"
+	},
+	"Edi3ExtraOptionCUSTOMSTARIFF": {
+		"EN": "Customs tariff code",
+		"DE": "Zolltarifnr.",
+		"FR": "N° de redevance douanière",
+		"IT": "N. tassa doganale"
+	},
+	"Edi3ExtraOptionDRAWING": {
+		"EN": "Drawing nº",
+		"DE": "Zeichnungsnr.",
+		"FR": "N° de dessin",
+		"IT": "N. di disegno"
+	},
+	"Edi3ExtraOptionECLASS": {
+		"EN": "eCl@ss",
+		"DE": "eCl@ss",
+		"FR": "eCl@ss",
+		"IT": "eCl@ss"
+	},
+	"Edi3ExtraOptionENDCUSTOMERID": {
+		"EN": "End-customer nº",
+		"DE": "Endkunden-Nr.",
+		"FR": "N° du client final",
+		"IT": "N. del cliente finale"
+	},
+	"Edi3ExtraOptionENDCUSTOMERORDERID": {
+		"EN": "Order of the end-customer",
+		"DE": "Endkunden-Bestellung",
+		"FR": "Commande client final",
+		"IT": "Ordine del cliente finale"
+	},
+	"Edi3ExtraOptionGLN": {
+		"EN": "GLN",
+		"DE": "GLN",
+		"FR": "GLN",
+		"IT": "GLN"
+	},
+	"Edi3ExtraOptionGTIN": {
+		"EN": "GTIN",
+		"DE": "GTIN",
+		"FR": "GTIN",
+		"IT": "GTIN"
+	},
+	"Edi3ExtraOptionHEIGHT": {
+		"EN": "Height",
+		"DE": "Höhe",
+		"FR": "Hauteur",
+		"IT": "Altezza"
+	},
+	"Edi3ExtraOptionLEADTIME": {
+		"EN": "Default lead time",
+		"DE": "Standard-Lieferzeit",
+		"FR": "Délai de livraison standard",
+		"IT": "Tempi di consegna standard"
+	},
+	"Edi3ExtraOptionLENGTH": {
+		"EN": "Length",
+		"DE": "Länge",
+		"FR": "Longueur",
+		"IT": "Lunghezza"
+	},
+	"Edi3ExtraOptionRESTRICTIONAL": {
+		"EN": "AL",
+		"DE": "AL",
+		"FR": "AL",
+		"IT": "AL"
+	},
+	"Edi3ExtraOptionRESTRICTIONECCN": {
+		"EN": "ECCN",
+		"DE": "ECCN",
+		"FR": "ECCN",
+		"IT": "ECCN"
+	},
+	"Edi3ExtraOptionSEND": {
+		"EN": "Sent date",
+		"DE": "Absendedatum",
+		"FR": "Date d'envoi",
+		"IT": "Data di invio"
+	},
+	"Edi3ExtraOptionSTOCKDESTINATION": {
+		"EN": "Storage of destination",
+		"DE": "Anlieferung an Lagerplatz",
+		"FR": "Livraison au lieu de stockage",
+		"IT": "Consegna al luogo di stoccaggio"
+	},
+	"Edi3ExtraOptionSTOCKMAX": {
+		"EN": "Maximum stock",
+		"DE": "Maximalbestand",
+		"FR": "Inventaire maximal",
+		"IT": "Scorta massima"
+	},
+	"Edi3ExtraOptionSTOCKMIN": {
+		"EN": "Minimum stock",
+		"DE": "Mindestbestand",
+		"FR": "Inventaire minimum",
+		"IT": "Scorta minima"
+	},
+	"Edi3ExtraOptionSTOCKORIGIN": {
+		"EN": "Storage of origin",
+		"DE": "Abholung von Lagerplatz",
+		"FR": "Collecte depuis le lieu de stockage",
+		"IT": "Ritiro dal luogo di deposito"
+	},
+	"Edi3ExtraOptionSUPPLIERARTICLEID2": {
+		"EN": "Suppliers article nº 2",
+		"DE": "Lieferanten-Artikelnr. 2",
+		"FR": "N° d'article du fournisseur 2",
+		"IT": "N. d'articolo fornitore 2"
+	},
+	"Edi3ExtraOptionSUPPLIERBARCODE": {
+		"EN": "Barcode for the supplier",
+		"DE": "Barcode für den Lieferanten",
+		"FR": "Code-barres pour le fournisseur",
+		"IT": "Codice a barre per il fornitore"
+	},
+	"Edi3ExtraOptionSUPPLIERCOSTCENTER": {
+		"EN": "Cost-center of the supplier",
+		"DE": "Kostenstelle des Lieferanten",
+		"FR": "Centre de coût fournisseur",
+		"IT": "Centro di costo del fornitore"
+	},
+	"Edi3ExtraOptionWEIGHT": {
+		"EN": "Net weight",
+		"DE": "Nettogewicht",
+		"FR": "Poids net",
+		"IT": "Peso netto"
+	},
+	"Edi3ExtraOptionWIDTH": {
+		"EN": "Width",
+		"DE": "Breite",
+		"FR": "Largeur",
+		"IT": "Larghezza"
+	},
+	"Edi3Extras": {
+		"EN": "Extras",
+		"DE": "Extras",
+		"FR": "Suppléments",
+		"IT": "Extra"
+	},
+	"Edi3ExtrasAmounts": "Edi3ExtraAmounts",
+	"Edi3ExtrasDates": "Edi3ExtraDates",
+	"Edi3ExtrasTexts": "Edi3ExtraTexts",
+	"Edi3ExtrasUrls": "Edi3ExtraUrls",
+	"Edi3ExtrasValues": "Edi3ExtraValues",
+	"Edi3ExtraText": {
+		"EN": "Text",
+		"DE": "Text",
+		"FR": "Texte",
+		"IT": "Testo"
+	},
+	"Edi3ExtraTextAdd": {
+		"EN": "Add a text",
+		"DE": "Text hinzufügen",
+		"FR": "Ajouter un texte",
+		"IT": "Aggiungi un testo"
+	},
+	"Edi3ExtraTexts": {
+		"EN": "Texts",
+		"DE": "Texte",
+		"FR": "Textes",
+		"IT": "Testi"
+	},
+	"Edi3ExtraUrl": {
+		"EN": "URL",
+		"DE": "URL",
+		"FR": "URL",
+		"IT": "URL"
+	},
+	"Edi3ExtraUrlAdd": {
+		"EN": "Add a URL",
+		"DE": "URL hinzufügen",
+		"FR": "Ajouter une URL",
+		"IT": "Aggiungi un URL"
+	},
+	"Edi3ExtraUrls": {
+		"EN": "URLs",
+		"DE": "URLs",
+		"FR": "URL",
+		"IT": "URL"
+	},
+	"Edi3ExtraValue": {
+		"EN": "Value",
+		"DE": "Wert",
+		"FR": "Valeur",
+		"IT": "Valore"
+	},
+	"Edi3ExtraValueAdd": {
+		"EN": "Add a value",
+		"DE": "Wert hinzufügen",
+		"FR": "Ajouter une valeur",
+		"IT": "Aggiungi un valore"
+	},
+	"Edi3ExtraValues": {
+		"EN": "Values",
+		"DE": "Werte",
+		"FR": "Valeurs",
+		"IT": "Valori"
+	},
+	"Edi3Format": {
+		"EN": "Data format",
+		"DE": "Datenformat",
+		"FR": "Format de données",
+		"IT": "Formato dati"
+	},
+	"Edi3Forwarder": {
+		"EN": "Forwarder",
+		"DE": "Spediteur",
+		"FR": "Transporteur",
+		"IT": "Spedizione"
+	},
+	"Edi3From": {
+		"EN": "from",
+		"DE": "von",
+		"FR": "de",
+		"IT": "da"
+	},
+	"Edi3GrossAmount": {
+		"EN": "Total gross value",
+		"DE": "Summe brutto",
+		"FR": "Total brut",
+		"IT": "Totale lordo"
+	},
+	"Edi3Item": {
+		"EN": "Item",
+		"DE": "Position",
+		"FR": "Position",
+		"IT": "Posizione"
+	},
+	"Edi3ItemAdd": {
+		"EN": "Add a new item",
+		"DE": "Eine neue Position hinzufügen",
+		"FR": "Ajouter un nouveau position",
+		"IT": "Aggiungi una nuova posizione"
+	},
+	"Edi3ItemAnnounced": {
+		"EN": "Only announced",
+		"DE": "Nur angekündigt",
+		"FR": "Annoncé seulement",
+		"IT": "Solo annunciato"
+	},
+	"Edi3ItemArrival": {
+		"EN": "Delivery until",
+		"DE": "Anlieferung bis",
+		"FR": "Arrivée jusqu'au",
+		"IT": "Consegna fino al"
+	},
+	"Edi3ItemArrivalEarliest": {
+		"EN": "Delivery from",
+		"DE": "Anlieferung ab",
+		"FR": "Arrivée à partir de",
+		"IT": "Consegna da"
+	},
+	"Edi3ItemArrivalSpan": {
+		"EN": "Arrival",
+		"DE": "Anlieferung",
+		"FR": "Arrivée",
+		"IT": "Consegna"
+	},
+	"Edi3ItemCustomerArticleId": {
+		"EN": "Customers article nº",
+		"DE": "Kunden-Artikelnr.",
+		"FR": "N° d'article client",
+		"IT": "N. d'articolo cliente"
+	},
+	"Edi3ItemBasePrice": {
+		"EN": "Base price",
+		"DE": "Basispreis",
+		"FR": "Prix de base",
+		"IT": "Prezzo base"
+	},
+	"Edi3ItemBaseQuantity": {
+		"EN": "Price unit",
+		"DE": "Preiseinheit",
+		"FR": "Unité de prix",
+		"IT": "Unità di prezzo"
+	},
+	"Edi3ItemDelivered": {
+		"EN": "Already delivered/arrived",
+		"DE": "Bereits geliefert/angekommen",
+		"FR": "Déjà livré/arrivé",
+		"IT": "Già consegnato/arrivato"
+	},
+	"Edi3ItemDispatch": {
+		"EN": "Dispatch by",
+		"DE": "Auslieferung bis",
+		"FR": "Livraison jusqu'au",
+		"IT": "Spedizione fino al"
+	},
+	"Edi3ItemDispatchEarliest": {
+		"EN": "Dispatch from",
+		"DE": "Auslieferung ab",
+		"FR": "Livraison à partir de",
+		"IT": "Spedizione da"
+	},
+	"Edi3ItemDispatchSpan": {
+		"EN": "Dispatch",
+		"DE": "Auslieferung",
+		"FR": "Livraison",
+		"IT": "Spedizione"
+	},
+	"Edi3ItemExtras": "Edi3Extras",
+	"Edi3ItemItemId": {
+		"EN": "Item nº",
+		"DE": "Nr. der Position",
+		"FR": "N° de position",
+		"IT": "N. di positione"
+	},
+	"Edi3ItemNetAmount": {
+		"EN": "Net value",
+		"DE": "Nettowert",
+		"FR": "Valeur nette",
+		"IT": "Valore netto"
+	},
+	"Edi3ItemParents": "Edi3Parents",
+	"Edi3ItemQuantity": {
+		"EN": "Quantity",
+		"DE": "Menge",
+		"FR": "Quantité",
+		"IT": "Quantità"
+	},
+	"Edi3ItemQuantityCancelation": {
+		"EN": "Cancelation",
+		"DE": "Annullierung",
+		"FR": "Annulation",
+		"IT": "Cancellazione"
+	},
+	"Edi3Items": {
+		"EN": "Items",
+		"DE": "Positionen",
+		"FR": "Positions",
+		"IT": "Posizioni"
+	},
+	"Edi3ItemTaxId": {
+		"EN": "Tax code",
+		"DE": "Steuer-Code",
+		"FR": "Code fiscal",
+		"IT": "Codice fiscale"
+	},
+	"Edi3ItemSupplierArticleId": {
+		"EN": "Suppliers article nº",
+		"DE": "Lieferanten-Artikelnr.",
+		"FR": "N° d'article du fournisseur",
+		"IT": "N. d'articolo fornitore"
+	},
+	"Edi3ItemUnit": {
+		"EN": "Unit",
+		"DE": "Mengeneinheit",
+		"FR": "Unité de mesure",
+		"IT": "Unità di misura"
+	},
+	"Edi3Language": {
+		"EN": "Language of the message",
+		"DE": "Sprache der Nachricht",
+		"FR": "Langue du message",
+		"IT": "Lingua del messaggio"
+	},
+	"Edi3LanguageOptionAR": {
+		"EN": "Arabic",
+		"DE": "Arabisch",
+		"FR": "Arabe",
+		"IT": "Arabo"
+	},
+	"Edi3LanguageOptionAS": {
+		"EN": "Assamese",
+		"DE": "Assamesisch",
+		"FR": "Assamais",
+		"IT": "Assamese"
+	},
+	"Edi3LanguageOptionBE": {
+		"EN": "Belarusian",
+		"DE": "Weißrussisch",
+		"FR": "Biélorusse",
+		"IT": "Bielorusso"
+	},
+	"Edi3LanguageOptionBG": {
+		"EN": "Bulgarian",
+		"DE": "Bulgarisch",
+		"FR": "Bulgare",
+		"IT": "Bulgaro"
+	},
+	"Edi3LanguageOptionCS": {
+		"EN": "Czech",
+		"DE": "Tschechisch",
+		"FR": "Tchèque",
+		"IT": "Ceco"
+	},
+	"Edi3LanguageOptionDA": {
+		"EN": "Danish",
+		"DE": "Dänisch",
+		"FR": "Danese",
+		"IT": "Danois"
+	},
+	"Edi3LanguageOptionDE": {
+		"EN": "German",
+		"DE": "Deutsch",
+		"FR": "Allemand",
+		"IT": "Tedesco"
+	},
+	"Edi3LanguageOptionEL": {
+		"EN": "Greek",
+		"DE": "Griechisch",
+		"FR": "Grec",
+		"IT": "Greco"
+	},
+	"Edi3LanguageOptionEN": {
+		"EN": "English",
+		"DE": "Englisch",
+		"FR": "Anglais",
+		"IT": "Inglese"
+	},
+	"Edi3LanguageOptionES": {
+		"EN": "Spanish",
+		"DE": "Spanisch",
+		"FR": "Espagnol",
+		"IT": "Spagnolo"
+	},
+	"Edi3LanguageOptionET": {
+		"EN": "Estonian",
+		"DE": "Estisch",
+		"FR": "Estonien",
+		"IT": "Estone"
+	},
+	"Edi3LanguageOptionFA": {
+		"EN": "Persian",
+		"DE": "Persisch",
+		"FR": "Persan",
+		"IT": "Persiano"
+	},
+	"Edi3LanguageOptionFI": {
+		"EN": "Finish",
+		"DE": "Finnisch",
+		"FR": "Finlandais",
+		"IT": "Finlandese"
+	},
+	"Edi3LanguageOptionFR": {
+		"EN": "French",
+		"DE": "Französisch",
+		"FR": "Français",
+		"IT": "Francese"
+	},
+	"Edi3LanguageOptionGA": {
+		"EN": "Irish",
+		"DE": "Irisch",
+		"FR": "Irlandais",
+		"IT": "Irlandesi"
+	},
+	"Edi3LanguageOptionHR": {
+		"EN": "Croatian",
+		"DE": "Kroatisch",
+		"FR": "Croate",
+		"IT": "Croato"
+	},
+	"Edi3LanguageOptionHU": {
+		"EN": "Hungarian",
+		"DE": "Ungarisch",
+		"FR": "Hongrois",
+		"IT": "Ungherese"
+	},
+	"Edi3LanguageOptionHY": {
+		"EN": "Armenian",
+		"DE": "Armenisch",
+		"FR": "Arménien",
+		"IT": "Armeno"
+	},
+	"Edi3LanguageOptionID": {
+		"EN": "Indonesian",
+		"DE": "Indonesisch",
+		"FR": "Indonésien",
+		"IT": "Indonesiano"
+	},
+	"Edi3LanguageOptionIT": {
+		"EN": "Italian",
+		"DE": "Italienisch",
+		"FR": "Italien",
+		"IT": "Italiano"
+	},
+	"Edi3LanguageOptionJA": {
+		"EN": "Japanese",
+		"DE": "Japanisch",
+		"FR": "Japonais",
+		"IT": "Giapponese"
+	},
+	"Edi3LanguageOptionKA": {
+		"EN": "Georgian",
+		"DE": "Georgisch",
+		"FR": "Géorgien",
+		"IT": "Georgiano"
+	},
+	"Edi3LanguageOptionKK": {
+		"EN": "Kazakh",
+		"DE": "Kasachisch",
+		"FR": "Kazakh",
+		"IT": "Kazako"
+	},
+	"Edi3LanguageOptionKO": {
+		"EN": "Korean",
+		"DE": "Koreanisch",
+		"FR": "Coréen",
+		"IT": "Coreano"
+	},
+	"Edi3LanguageOptionLT": {
+		"EN": "Lithuanian",
+		"DE": "Litauisch",
+		"FR": "Lituanien",
+		"IT": "Lituano"
+	},
+	"Edi3LanguageOptionLV": {
+		"EN": "Latvian",
+		"DE": "Lettisch",
+		"FR": "Letton",
+		"IT": "Lettone"
+	},
+	"Edi3LanguageOptionMK": {
+		"EN": "Macedonian",
+		"DE": "Mazedonisch",
+		"FR": "Macédonien",
+		"IT": "Macedone"
+	},
+	"Edi3LanguageOptionMO": {
+		"EN": "Moldavian",
+		"DE": "Moldavisch",
+		"FR": "Moldave",
+		"IT": "Moldavo"
+	},
+	"Edi3LanguageOptionMT": {
+		"EN": "Maltese",
+		"DE": "Maltesisch",
+		"FR": "Maltais",
+		"IT": "Maltese"
+	},
+	"Edi3LanguageOptionNL": {
+		"EN": "Dutch",
+		"DE": "Niederländisch",
+		"FR": "Néerlandais",
+		"IT": "Olandese"
+	},
+	"Edi3LanguageOptionNO": {
+		"EN": "Norsk",
+		"DE": "Norwegisch",
+		"FR": "Norvégien",
+		"IT": "Norvegese"
+	},
+	"Edi3LanguageOptionPL": {
+		"EN": "Polish",
+		"DE": "Polnisch",
+		"FR": "Polonais",
+		"IT": "Polacco"
+	},
+	"Edi3LanguageOptionPT": {
+		"EN": "Portuguese",
+		"DE": "Portugiesisch",
+		"FR": "Portugais",
+		"IT": "Portoghese"
+	},
+	"Edi3LanguageOptionRO": {
+		"EN": "Romanian",
+		"DE": "Rumänisch",
+		"FR": "Roumain",
+		"IT": "Rumeno"
+	},
+	"Edi3LanguageOptionRU": {
+		"EN": "Russian",
+		"DE": "Russisch",
+		"FR": "Russe",
+		"IT": "Russo"
+	},
+	"Edi3LanguageOptionSH": {
+		"EN": "Serbo-Croatian",
+		"DE": "Serbokroatisch",
+		"FR": "Serbo-croate",
+		"IT": "Serbo-croato"
+	},
+	"Edi3LanguageOptionSK": {
+		"EN": "Slovak",
+		"DE": "Slowenisch",
+		"FR": "Slovène",
+		"IT": "Sloveno"
+	},
+	"Edi3LanguageOptionSQ": {
+		"EN": "Albanian",
+		"DE": "Albanisch",
+		"FR": "Albanais",
+		"IT": "Albanese"
+	},
+	"Edi3LanguageOptionSR": {
+		"EN": "Serbian",
+		"DE": "Serbisch",
+		"FR": "Serbe",
+		"IT": "Serbo"
+	},
+	"Edi3LanguageOptionSV": {
+		"EN": "Swedish",
+		"DE": "Schwedisch",
+		"FR": "Suédois",
+		"IT": "Svedese"
+	},
+	"Edi3LanguageOptionTH": {
+		"EN": "Thai",
+		"DE": "Thailändisch",
+		"FR": "Tailandese",
+		"IT": "Thaïlandais"
+	},
+	"Edi3LanguageOptionTR": {
+		"EN": "Turkish",
+		"DE": "Türkisch",
+		"FR": "Turc",
+		"IT": "Turco"
+	},
+	"Edi3LanguageOptionUK": {
+		"EN": "Ukrainian",
+		"DE": "Ukrainisch",
+		"FR": "Ukrainien",
+		"IT": "Ucraino"
+	},
+	"Edi3LanguageOptionVI": {
+		"EN": "Vietnamese",
+		"DE": "Vietnamesisch",
+		"FR": "Vietnamien",
+		"IT": "Vietnamita"
+	},
+	"Edi3LanguageOptionZH": {
+		"EN": "Chinese",
+		"DE": "Chinesisch",
+		"FR": "Chinois",
+		"IT": "Cinese"
+	},
+	"Edi3LanguageShort": {
+		"EN": "Lang.",
+		"DE": "Sprache",
+		"FR": "Langue",
+		"IT": "Lingua"
+	},
+	"Edi3MessageId": {
+		"EN": "Message nº",
+		"DE": "Nachrichtennr.",
+		"FR": "N° de message",
+		"IT": "N. di messaggio"
+	},
+	"Edi3NetAmount": {
+		"EN": "Total net",
+		"DE": "Summe netto",
+		"FR": "Total net",
+		"IT": "Totale netto"
+	},
+	"Edi3Origin": {
+		"EN": "Origin",
+		"DE": "Abgangsort",
+		"FR": "Lieu de départ",
+		"IT": "Luogo di partenza"
+	},
+	"Edi3Parent": {
+		"EN": "Reference",
+		"DE": "Bezug",
+		"FR": "Référence",
+		"IT": "Riferimento"
+	},
+	"Edi3ParentAdd": {
+		"EN": "Add a new reference",
+		"DE": "Einen neuen Bezug hinzufügen",
+		"FR": "Ajouter une nouvelle référence",
+		"IT": "Aggiungi un nuovo riferimento"
+	},
+	"Edi3ParentExtras": "Edi3Extras",
+	"Edi3ParentItemId": {
+		"EN": "Item nº",
+		"DE": "Nr. der Position",
+		"FR": "N° de position",
+		"IT": "N. di positione"
+	},
+	"Edi3ParentMessageId": {
+		"EN": "Message nº",
+		"DE": "Nachrichtennr.",
+		"FR": "N° de message",
+		"IT": "N. di messaggio"
+	},
+	"Edi3Parents": {
+		"EN": "References",
+		"DE": "Bezüge",
+		"FR": "Références",
+		"IT": "Riferimenti"
+	},
+	"Edi3ParentType": {
+		"EN": "Message type",
+		"DE": "Nachrichtentyp",
+		"FR": "Type de message",
+		"IT": "Tipo di messaggio"
+	},
+	"Edi3Parties": {
+		"EN": "Companies",
+		"DE": "Firmen",
+		"FR": "Entreprises",
+		"IT": "Compagnie"
+	},
+	"Edi3Party": {
+		"EN": "Company",
+		"DE": "Firma",
+		"FR": "Entreprise",
+		"IT": "Compagnia"
+	},
+	"Edi3PartyBankBic": {
+		"EN": "BIC of the account",
+		"DE": "BIC des Kontos",
+		"FR": "BIC du compte",
+		"IT": "BIC del conto"
+	},
+	"Edi3PartyBankBicShort": {
+		"EN": "BIC",
+		"DE": "BIC",
+		"FR": "BIC",
+		"IT": "BIC"
+	},
+	"Edi3PartyBankIban": {
+		"EN": "IBAN of the account",
+		"DE": "IBAN des Kontos",
+		"FR": "IBAN du compte",
+		"IT": "IBAN del conto"
+	},
+	"Edi3PartyBankIbanShort": {
+		"EN": "IBAN",
+		"DE": "IBAN",
+		"FR": "IBAN",
+		"IT": "IBAN"
+	},
+	"Edi3PartyCity": {
+		"EN": "City",
+		"DE": "Stadt",
+		"FR": "Ville",
+		"IT": "Città"
+	},
+	"Edi3PartyCountry": {
+		"EN": "Country",
+		"DE": "Land",
+		"FR": "Pays",
+		"IT": "Paese"
+	},
+	"Edi3PartyEmail": {
+		"EN": "E-mail",
+		"DE": "E-Mail",
+		"FR": "E-mail",
+		"IT": "E-mail"
+	},
+	"Edi3PartyEmployeeId": {
+		"EN": "Nº of the employee",
+		"DE": "Nr. des Angestellten",
+		"FR": "N° d'employé",
+		"IT": "N. di dipendente"
+	},
+	"Edi3PartyExtras": "Edi3Extras",
+	"Edi3PartyFemale": {
+		"EN": "Title",
+		"DE": "Anrede",
+		"FR": "Salutation",
+		"IT": "Saluto"
+	},
+	"Edi3PartyFemaleOption0": {
+		"EN": "Mr.",
+		"DE": "Herr",
+		"FR": "Monsieur",
+		"IT": "Signor"
+	},
+	"Edi3PartyFemaleOption1": {
+		"EN": "Ms.",
+		"DE": "Frau",
+		"FR": "Madame",
+		"IT": "Signora"
+	},
+	"Edi3PartyFirstName": {
+		"EN": "First name",
+		"DE": "Vorname",
+		"FR": "Prénom",
+		"IT": "Nome di battesimo"
+	},
+	"Edi3PartyGeo": {
+		"EN": "Geo location",
+		"DE": "Geo-Position",
+		"FR": "Position géographique",
+		"IT": "Posizione geografica"
+	},
+	"Edi3PartyName": {
+		"EN": "Company name",
+		"DE": "Firmenname",
+		"FR": "Nom de l'entreprise",
+		"IT": "Nome della compagnia"
+	},
+	"Edi3PartyPartyId": {
+		"EN": "Nº of the company",
+		"DE": "Nr. der Firma",
+		"FR": "N° d'entreprise",
+		"IT": "N. di compagnia"
+	},
+	"Edi3PartyPhone": {
+		"EN": "Phone",
+		"DE": "Telefon",
+		"FR": "Téléphone",
+		"IT": "Telefono"
+	},
+	"Edi3PartyPostalCode": {
+		"EN": "Postal code",
+		"DE": "Postleitzahl",
+		"FR": "Code postal",
+		"IT": "Codice postale"
+	},
+	"Edi3PartyRegion": {
+		"EN": "State",
+		"DE": "Bundesland",
+		"FR": "État",
+		"IT": "Stato"
+	},
+	"Edi3PartyStreet": {
+		"EN": "Street / P.o. box",
+		"DE": "Straße / Postfach",
+		"FR": "Rue / Case postale",
+		"IT": "Via / Casella postale"
+	},
+	"Edi3PartySurname": {
+		"EN": "Surname",
+		"DE": "Nachname",
+		"FR": "Nom de famille",
+		"IT": "Cognome"
+	},
+	"Edi3PartyTaxPayerId": {
+		"EN": "International tax identification",
+		"DE": "Internationale Steueridentifikation",
+		"FR": "Identification fiscale internationale",
+		"IT": "Identificazione fiscale internazionale"
+	},
+	"Edi3PartyTaxPayerKeyShort": {
+		"EN": "VAT nº",
+		"DE": "USt. Nr.",
+		"FR": "N° de TVA",
+		"IT": "N. di IVA"
+	},
+	"Edi3PaymentDue": {
+		"EN": "Due date",
+		"DE": "Zahlungsziel",
+		"FR": "Délai de paiement",
+		"IT": "Termine di pagamento"
+	},
+	"Edi3PaymentId": {
+		"EN": "Payment terms (acronym)",
+		"DE": "Zahlungskonditionen (Kürzel)",
+		"FR": "Modalités de paiement (acronyme)",
+		"IT": "Modalità di pagamento (acronimo)"
+	},
+	"Edi3PaymentText": {
+		"EN": "Payment terms",
+		"DE": "Zahlungskonditionen",
+		"FR": "Modalités de paiement",
+		"IT": "Modalità di pagamento"
+	},
+	"Edi3PaymentTextDiscount": {
+		"EN": "Discount",
+		"DE": "Skonto",
+		"FR": "Remise",
+		"IT": "Sconto"
+	},
+	"Edi3PaymentTextNet": {
+		"EN": "Net",
+		"DE": "Netto",
+		"FR": "Net",
+		"IT": "Netto"
+	},
+	"Edi3Pdf": {
+		"EN": "PDF",
+		"DE": "PDF",
+		"FR": "PDF",
+		"IT": "PDF"
+	},
+	"Edi3Receiver": {
+		"EN": "Receiver",
+		"DE": "Empfänger",
+		"FR": "Destinataire",
+		"IT": "Destinatario"
+	},
+	"Edi3ReceiverContact": {
+		"EN": "Your reference",
+		"DE": "Ihre Referenz",
+		"FR": "Ta référence",
+		"IT": "Il tuo riferimento"
+	},
+	"Edi3ReceiverShort": {
+		"EN": "Rec.",
+		"DE": "Empf.",
+		"FR": "Dest.",
+		"IT": "Dest."
+	},
+	"Edi3s": {
+		"EN": "Messages",
+		"DE": "Nachrichten",
+		"FR": "Messages",
+		"IT": "Messaggi"
+	},
+	"Edi3Sender": {
+		"EN": "Sender",
+		"DE": "Absender",
+		"FR": "Emetteur",
+		"IT": "Mittente"
+	},
+	"Edi3SenderContact": {
+		"EN": "Our reference",
+		"DE": "Unsere Referenz",
+		"FR": "Notre référence",
+		"IT": "Il nostro riferimento"
+	},
+	"Edi3SenderShort": {
+		"EN": "Send.",
+		"DE": "Abs.",
+		"FR": "Emet.",
+		"IT": "Mitt."
+	},
+	"Edi3Sent": {
+		"EN": "Sent date",
+		"DE": "Absendedatum",
+		"FR": "Date d'envoi",
+		"IT": "Data di invio"
+	},
+	"Edi3Subject": {
+		"EN": "Subject of the message",
+		"DE": "Betreff der Nachricht",
+		"FR": "L'objet de message",
+		"IT": "L'oggetto del messaggio"
+	},
+	"Edi3Supplier": {
+		"EN": "Supplier",
+		"DE": "Lieferant",
+		"FR": "Fournisseur",
+		"IT": "Fornitore"
+	},
+	"Edi3SupplierBilling": {
+		"EN": "Billing company",
+		"DE": "Rechnungsversender",
+		"FR": "Emetteur de la facture",
+		"IT": "Mittente della fattura"
+	},
+	"Edi3Tax": {
+		"EN": "Tax",
+		"DE": "Steuer",
+		"FR": "Taxe",
+		"IT": "Tassa"
+	},
+	"Edi3TaxAdd": {
+		"EN": "Add a tax",
+		"DE": "Eine Steuer hinzufügen",
+		"FR": "Ajouter une nouvelle taxe",
+		"IT": "Aggiungi una nuova tassa"
+	},
+	"Edi3TaxAmount": {
+		"EN": "Total of taxes",
+		"DE": "Summe Steuern",
+		"FR": "Somme des taxes",
+		"IT": "Somma delle tasse"
+	},
+	"Edi3Taxes": {
+		"EN": "Taxes",
+		"DE": "Steuern",
+		"FR": "Taxes",
+		"IT": "Tasse"
+	},
+	"Edi3TaxExtras": "Edi3Extras",
+	"Edi3TaxNetAmount": {
+		"EN": "Base amount for the calculation",
+		"DE": "Basis-Betrag zur Berechnung",
+		"FR": "Montant de base pour le calcul",
+		"IT": "Importo base per il calcolo"
+	},
+	"Edi3TaxPercent": {
+		"EN": "Tax percentage",
+		"DE": "Steuer-Prozentsatz",
+		"FR": "Pourcentage de taxe",
+		"IT": "Percentuale delle tasse"
+	},
+	"Edi3TaxTaxAmount": {
+		"EN": "Tax amount",
+		"DE": "Steuerbetrag",
+		"FR": "Montant de la taxe",
+		"IT": "Ammontare della tassa"
+	},
+	"Edi3TaxTaxId": {
+		"EN": "Tax code",
+		"DE": "Steuer-Code",
+		"FR": "Code fiscal",
+		"IT": "Codice fiscale"
+	},
+	"Edi3TaxTaxText": {
+		"EN": "Description",
+		"DE": "Beschreibung",
+		"FR": "Description",
+		"IT": "Descrizione"
+	},
+	"Edi3Test": {
+		"EN": "Purpose",
+		"DE": "Zweck",
+		"FR": "Objectif",
+		"IT": "Finalità"
+	},
+	"Edi3TestOption0": {
+		"EN": "Productive",
+		"DE": "Produktiv",
+		"FR": "Productif",
+		"IT": "Produttivo"
+	},
+	"Edi3TestOption1": {
+		"EN": "Test",
+		"DE": "Test",
+		"FR": "Test",
+		"IT": "Test"
+	},
+	"Edi3To": {
+		"EN": "to",
+		"DE": "an",
+		"FR": "à",
+		"IT": "a"
+	},
+	"Edi3Total": {
+		"EN": "Total",
+		"DE": "Summe",
+		"FR": "à |0",
+		"IT": "a |0"
+	},
+	"Edi3TransportId": {
+		"EN": "Freight terms (acronym)",
+		"DE": "Frankatur (Kürzel)",
+		"FR": "Conditions de transport (acronyme)",
+		"IT": "Condizioni di trasporto (acronimo)"
+	},
+	"Edi3TransportText": {
+		"EN": "Freight terms",
+		"DE": "Frankatur",
+		"FR": "Conditions de transport",
+		"IT": "Condizioni di trasporto"
+	},
+	"Edi3Type": {
+		"EN": "Message type",
+		"DE": "Nachrichtentyp",
+		"FR": "Type de message",
+		"IT": "Tipo di messaggio"
+	},
+	"Edi3TypeCaptionCOMPLAINT": {
+		"EN": "We complain about the items described below.",
+		"DE": "Wir reklamieren die unten aufgeführten Positionen.",
+		"FR": "Nous récupérons les éléments énumérés ci-dessous.",
+		"IT": "Stiamo reclamando gli elementi elencati di seguito."
+	},
+	"Edi3TypeCaptionCONTRACT": {
+		"EN": "This is a contract for the items listed below.",
+		"DE": "Dies ist ein Vertrag über die unten aufgeführten Positionen.",
+		"FR": "Il s'agit d'un contrat pour les postes énumérés ci-dessous.",
+		"IT": "Si tratta di un contratto per le posizioni di seguito elencate."
+	},
+	"Edi3TypeCaptionCREDITNOTE": {
+		"EN": "This is a credit note about the items described below.",
+		"DE": "Dies ist eine Gutschrift über die unten aufgeführten Positionen.",
+		"FR": "Il s'agit d'un crédit pour les éléments énumérés ci-dessous.",
+		"IT": "Questo è un credito per gli elementi elencati di seguito."
+	},
+	"Edi3TypeCaptionDISPATCHNOTIFICATION": {
+		"EN": "We will deliver the items described below.",
+		"DE": "Wir werden Ihnen die unten aufgeführten Positionen liefern.",
+		"FR": "Nous vous fournirons les éléments énumérés ci-dessous.",
+		"IT": "Ti forniremo gli articoli elencati di seguito."
+	},
+	"Edi3TypeCaptionFORECAST": {
+		"EN": "With this you are receiving a forecast about the products, we will probably order at your company in the future.",
+		"DE": "Anbei schicken wir Ihnen eine Vorschau auf die Produkte, die wir wahrscheinlich zukünftig bei Ihnen bestellen werden.",
+		"FR": "Nous vous envoyons un aperçu des produits que nous sommes susceptibles de vous commander à l'avenir.",
+		"IT": "Ti stiamo inviando un'anteprima dei prodotti che potremmo ordinare da te in futuro."
+	},
+	"Edi3TypeCaptionGOODSRECEIPT": {
+		"EN": "The items described below have been delivered to us by you.",
+		"DE": "Die unten aufgeführten Positionen wurden uns von Ihnen geliefert.",
+		"FR": "Vous nous avez fourni les éléments énumérés ci-dessous.",
+		"IT": "Ci hai fornito gli articoli elencati di seguito."
+	},
+	"Edi3TypeCaptionINVENTORYREPORT": {
+		"EN": "We inform you about the stock levels and planned withdrawals listed below.",
+		"DE": "Wir informieren Sie über die unten aufgeführten Bestände und geplanten Warenentnahmen.",
+		"FR": "Nous vous informerons des niveaux de stock et des retraits prévus listés ci-dessous.",
+		"IT": "Vi informeremo sui livelli delle scorte e sui ritiri previsti."
+	},
+	"Edi3TypeCaptionINVOICE": {
+		"EN": "We charge you for the items described below.",
+		"DE": "Wir stellen Ihnen die unten aufgeführten Positionen in Rechnung.",
+		"FR": "Nous vous facturerons les articles énumérés ci-dessous.",
+		"IT": "Ti addebiteremo gli articoli elencati di seguito."
+	},
+	"Edi3TypeCaptionMASTERDATACUSTOMER": {
+		"EN": "We transmit our master data for articles you supply to us.",
+		"DE": "Wir übermitteln Ihnen unsere Stammdaten für Artikel, die Sie uns liefern.",
+		"FR": "Nous vous enverrons nos données de base pour les articles que vous nous livrez.",
+		"IT": "Ti invieremo i nostri dati anagrafici per gli articoli che ci consegnerai."
+	},
+	"Edi3TypeCaptionMASTERDATASUPPLIER": {
+		"EN": "We transmit our master data for articles we supply to you.",
+		"DE": "Wir übermitteln Ihnen unsere Stammdaten für Artikel, die wir Ihnen liefern.",
+		"FR": "Nous vous enverrons nos données de base pour les articles que nous vous livrons.",
+		"IT": "Ti invieremo i nostri dati anagrafici per gli articoli che ti consegniamo."
+	},
+	"Edi3TypeCaptionORDER": {
+		"EN": "We order the items described below.",
+		"DE": "Wir bestellen die unten aufgeführten Positionen.",
+		"FR": "Nous commandons les articles listés ci-dessous.",
+		"IT": "Ordiniamo gli articoli elencati di seguito."
+	},
+	"Edi3TypeCaptionORDERCONFIRMATION": {
+		"EN": "We confirm the delivery of the items described below.",
+		"DE": "Wir bestätigen Ihnen die Lieferung der unten aufgeführten Positionen.",
+		"FR": "Nous confirmerons la livraison des articles énumérés ci-dessous.",
+		"IT": "Confermeremo la consegna degli articoli elencati di seguito."
+	},
+	"Edi3TypeCaptionORDERREQUEST": {
+		"EN": "Please create an order with the items listed below.",
+		"DE": "Bitte legen Sie eine Bestellung mit den unten aufgeführten Positionen an.",
+		"FR": "Veuillez créer une commande avec les articles listés ci-dessous.",
+		"IT": "Si prega di creare un ordine con gli articoli elencati di seguito."
+	},
+	"Edi3TypeCaptionPAYMENTREMINDER": {
+		"EN": "We request payment of the items below.",
+		"DE": "Wir mahnen die Zahlung der unten aufgeführten Positionen an.",
+		"FR": "Nous demandons le paiement des articles énumérés ci-dessous.",
+		"IT": "Chiediamo il pagamento per gli articoli elencati di seguito."
+	},
+	"Edi3TypeCaptionPROOFOFDELIVERY": {
+		"EN": "We inform you about the arrival of the items described below.",
+		"DE": "Wir informieren Sie über die Ankunft der unten aufgeführten Waren.",
+		"FR": "Nous vous informerons de l'arrivée des marchandises listées ci-dessous.",
+		"IT": "Vi informeremo dell'arrivo della merce sotto elencata."
+	},
+	"Edi3TypeCaptionQUOTATION": {
+		"EN": "We offer you the items described below.",
+		"DE": "Wir bieten Ihnen die unten aufgeführten Positionen an.",
+		"FR": "Nous vous proposons les postes listés ci-dessous.",
+		"IT": "Ti offriamo le posizioni elencate di seguito."
+	},
+	"Edi3TypeCaptionREADYFORDISPATCH": {
+		"EN": "The items described below are ready for dispatch.",
+		"DE": "Die unten aufgeführten Positionen sind versandbereit.",
+		"FR": "Les articles listés ci-dessous sont prêts à être expédiés.",
+		"IT": "Gli articoli elencati di seguito sono pronti per la spedizione."
+	},
+	"Edi3TypeCaptionREQUESTFORQUOTATION": {
+		"EN": "We request you to offer us the items described below.",
+		"DE": "Wir bitten Sie, uns die unten aufgeführten Positionen anzubieten.",
+		"FR": "Nous vous demandons de nous proposer les postes listés ci-dessous.",
+		"IT": "Ti chiediamo di offrirci le posizioni elencate di seguito."
+	},
+	"Edi3TypeCaptionRETURNS": {
+		"EN": "We return the items described below to you.",
+		"DE": "Wir retournieren Ihnen die unten aufgeführten Positionen.",
+		"FR": "Nous vous retournerons les articles listés ci-dessous.",
+		"IT": "Ti restituiremo gli articoli elencati di seguito."
+	},
+	"Edi3TypeCaptionSELFBILLING": {
+		"EN": "We credit you for goods and services supplied by you as listed in the line items below.",
+		"DE": "Wir schreiben Ihnen die von Ihnen gelieferten Waren und Dienstleistungen gut, wie in den nachstehenden Positionen aufgeführt.",
+		"FR": "Nous vous créditons pour les biens et services que vous avez fournis, comme indiqué dans les éléments ci-dessous.",
+		"IT": "Ti accreditiamo i beni e i servizi da te forniti come elencato nelle voci di seguito."
+	},
+	"Edi3TypeCaptionTRANSPORTSTATUS": {
+		"EN": "We inform you about the status of the transport of the items described below.",
+		"DE": "Wir informieren Sie über den Status des Transports der unten aufgeführten Waren.",
+		"FR": "Nous vous informerons de l'état du transport des marchandises énumérées ci-dessous.",
+		"IT": "Ti informeremo sullo stato del trasporto delle merci elencate di seguito."
+	},
+	"Edi3TypeCaptionWAREHOUSEREPORT": {
+		"EN": "We inform you about the stocks in our warehouse listed below.",
+		"DE": "Wir informieren Sie über die unten aufgeführten Bestände in unserem Warehouse.",
+		"FR": "Nous vous informerons des stocks dans notre entrepôt listés ci-dessous.",
+		"IT": "Vi informiamo sulle scorte presenti nel nostro magazzino."
+	},
+	"Edi3TypeOptionCOMPLAINT": {
+		"EN": "Complaint",
+		"DE": "Reklamation",
+		"FR": "Réclamation",
+		"IT": "Reclamo"
+	},
+	"Edi3TypeOptionCONTRACT": {
+		"EN": "Contract",
+		"DE": "Vertrag",
+		"FR": "Contracter",
+		"IT": "Contrarre"
+	},
+	"Edi3TypeOptionCREDITNOTE": {
+		"EN": "Credit note",
+		"DE": "Gutschrift",
+		"FR": "Crédit",
+		"IT": "Credito"
+	},
+	"Edi3TypeOptionDISPATCHNOTIFICATION": {
+		"EN": "Dispatch notification",
+		"DE": "Lieferavis",
+		"FR": "Avis d'expédition",
+		"IT": "Avviso di spedizione"
+	},
+	"Edi3TypeOptionFORECAST": {
+		"EN": "Delivery schedule",
+		"DE": "Lieferplan",
+		"FR": "Plan de livraison",
+		"IT": "Piano di consegna"
+	},
+	"Edi3TypeOptionGOODSRECEIPT": {
+		"EN": "Goods receipt",
+		"DE": "Gelangensbestätigung",
+		"FR": "Confirmation d'arrivée",
+		"IT": "Conferma di arrivo"
+	},
+	"Edi3TypeOptionINVENTORYREPORT": {
+		"EN": "Stock level",
+		"DE": "Lagerbestand",
+		"FR": "Niveau des stocks",
+		"IT": "Livello delle scorte"
+	},
+	"Edi3TypeOptionINVOICE": {
+		"EN": "Invoice",
+		"DE": "Rechnung",
+		"FR": "Facture",
+		"IT": "Fattura"
+	},
+	"Edi3TypeOptionMASTERDATACUSTOMER": {
+		"EN": "Master data for purchased articles",
+		"DE": "Stammdaten für eingekaufte Artikel",
+		"FR": "Données de base pour les articles achetés",
+		"IT": "Dati anagrafici per gli articoli acquistati"
+	},
+	"Edi3TypeOptionMASTERDATASUPPLIER": {
+		"EN": "Master data for sold articles",
+		"DE": "Stammdaten für verkaufte Artikel",
+		"FR": "Données de base pour les articles vendus",
+		"IT": "Dati anagrafici per gli articoli venduti"
+	},
+	"Edi3TypeOptionMESSAGECUSTOMER": {
+		"EN": "Message of the customer",
+		"DE": "Nachricht des Kunden",
+		"FR": "Message du client",
+		"IT": "Messaggio del cliente"
+	},
+	"Edi3TypeOptionMESSAGESUPPLIER": {
+		"EN": "Message of the supplier",
+		"DE": "Nachricht des Lieferanten",
+		"FR": "Message du fournisseur",
+		"IT": "Messaggio del fornitore"
+	},
+	"Edi3TypeOptionORDER": {
+		"EN": "Order",
+		"DE": "Bestellung",
+		"FR": "Commande",
+		"IT": "Ordine"
+	},
+	"Edi3TypeOptionORDERCONFIRMATION": {
+		"EN": "Order confirmation",
+		"DE": "Auftragsbestätigung",
+		"FR": "Confirmation de commande",
+		"IT": "Conferma dell'ordine"
+	},
+	"Edi3TypeOptionORDERREQUEST": {
+		"EN": "Purchase requisition",
+		"DE": "Bestellanforderung",
+		"FR": "Demande de commande",
+		"IT": "Richiesta d'ordine"
+	},
+	"Edi3TypeOptionPAYMENTREMINDER": {
+		"EN": "Payment reminder",
+		"DE": "Zahlungserinnerung",
+		"FR": "Rappel de paiement",
+		"IT": "Promemoria di pagamento"
+	},
+	"Edi3TypeOptionPROOFOFDELIVERY": {
+		"EN": "Proof of delivery",
+		"DE": "Bestätigung der Ankunft",
+		"FR": "Confirmation d'arrivée",
+		"IT": "Conferma di arrivo"
+	},
+	"Edi3TypeOptionQUOTATION": {
+		"EN": "Quotation",
+		"DE": "Angebot",
+		"FR": "Offre",
+		"IT": "Offerta"
+	},
+	"Edi3TypeOptionREADYFORDISPATCH": {
+		"EN": "Ready for dispatch",
+		"DE": "Versandbereitschaft",
+		"FR": "Prêt pour l'expédition",
+		"IT": "Prontezza per la spedizione"
+	},
+	"Edi3TypeOptionREQUESTFORQUOTATION": {
+		"EN": "Request for quotation",
+		"DE": "Anfrage",
+		"FR": "Demande",
+		"IT": "Richiesta"
+	},
+	"Edi3TypeOptionRETURNS": {
+		"EN": "Returns",
+		"DE": "Retoure",
+		"FR": "Retour",
+		"IT": "Ritorno"
+	},
+	"Edi3TypeOptionSELFBILLING": {
+		"EN": "Self Billing",
+		"DE": "Gutschriftsverfahren",
+		"FR": "Facturation automatique",
+		"IT": "Autofatturazione"
+	},
+	"Edi3TypeOptionTRANSPORTSTATUS": {
+		"EN": "Track & trace",
+		"DE": "Track & Trace",
+		"FR": "Suivi des envois",
+		"IT": "Traccia e segui"
+	},
+	"Edi3TypeOptionWAREHOUSEREPORT": {
+		"EN": "Warehouse inventory",
+		"DE": "Warehouse-Bestand",
+		"FR": "Inventaire de l'entrepôt",
+		"IT": "Inventario di magazzino"
+	},
+	"Edi3TypeShortCOMPLAINT": {
+		"EN": "CP",
+		"DE": "RK",
+		"FR": "RC",
+		"IT": "RC"
+	},
+	"Edi3TypeShortCONTRACT": {
+		"EN": "CT",
+		"DE": "VT",
+		"FR": "CT",
+		"IT": "CT"
+	},
+	"Edi3TypeShortCREDITNOTE": {
+		"EN": "CN",
+		"DE": "GS",
+		"FR": "CR",
+		"IT": "CR"
+	},
+	"Edi3TypeShortDISPATCHNOTIFICATION": {
+		"EN": "DN",
+		"DE": "LA",
+		"FR": "AE",
+		"IT": "AS"
+	},
+	"Edi3TypeShortFORECAST": {
+		"EN": "FO",
+		"DE": "VO",
+		"FR": "AP",
+		"IT": "AP"
+	},
+	"Edi3TypeShortGOODSRECEIPT": {
+		"EN": "GR",
+		"DE": "GB",
+		"FR": "CA",
+		"IT": "CA"
+	},
+	"Edi3TypeShortINVENTORYREPORT": {
+		"EN": "SL",
+		"DE": "LB",
+		"FR": "NS",
+		"IT": "LS"
+	},
+	"Edi3TypeShortINVOICE": {
+		"EN": "IV",
+		"DE": "RE",
+		"FR": "FA",
+		"IT": "FA"
+	},
+	"Edi3TypeShortMASTERDATACUSTOMER": {
+		"EN": "MD",
+		"DE": "ST",
+		"FR": "DA",
+		"IT": "DA"
+	},
+	"Edi3TypeShortMASTERDATASUPPLIER": {
+		"EN": "MD",
+		"DE": "ST",
+		"FR": "DV",
+		"IT": "DV"
+	},
+	"Edi3TypeShortMESSAGECUSTOMER": {
+		"EN": "MC",
+		"DE": "NK",
+		"FR": "MC",
+		"IT": "MC"
+	},
+	"Edi3TypeShortMESSAGESUPPLIER": {
+		"EN": "MS",
+		"DE": "NL",
+		"FR": "MF",
+		"IT": "MF"
+	},
+	"Edi3TypeShortORDER": {
+		"EN": "OR",
+		"DE": "BE",
+		"FR": "CO",
+		"IT": "OR"
+	},
+	"Edi3TypeShortORDERCONFIRMATION": {
+		"EN": "OC",
+		"DE": "AB",
+		"FR": "CC",
+		"IT": "CO"
+	},
+	"Edi3TypeShortORDERREQUEST": {
+		"EN": "OQ",
+		"DE": "BA",
+		"FR": "DC",
+		"IT": "RO"
+	},
+	"Edi3TypeShortPAYMENTREMINDER": {
+		"EN": "PR",
+		"DE": "ZE",
+		"FR": "RP",
+		"IT": "PP"
+	},
+	"Edi3TypeShortPROOFOFDELIVERY": {
+		"EN": "PD",
+		"DE": "WE",
+		"FR": "AR",
+		"IT": "AR"
+	},
+	"Edi3TypeShortQUOTATION": {
+		"EN": "QO",
+		"DE": "AG",
+		"FR": "OF",
+		"IT": "OF"
+	},
+	"Edi3TypeShortREADYFORDISPATCH": {
+		"EN": "RD",
+		"DE": "VB",
+		"FR": "PE",
+		"IT": "PS"
+	},
+	"Edi3TypeShortREQUESTFORQUOTATION": {
+		"EN": "RQ",
+		"DE": "AF",
+		"FR": "DE",
+		"IT": "RC"
+	},
+	"Edi3TypeShortRETURNS": {
+		"EN": "RT",
+		"DE": "RT",
+		"FR": "RE",
+		"IT": "RI"
+	},
+	"Edi3TypeShortSELFBILLING": {
+		"EN": "SB",
+		"DE": "GV",
+		"FR": "AF",
+		"IT": "AF"
+	},
+	"Edi3TypeShortTRANSPORTSTATUS": {
+		"EN": "TS",
+		"DE": "TS",
+		"FR": "SE",
+		"IT": "TS"
+	},
+	"Edi3TypeShortWAREHOUSEREPORT": {
+		"EN": "WH",
+		"DE": "WH",
+		"FR": "IE",
+		"IT": "IM"
+	},
+	"Edi3UnitOptionANN": {
+		"EN": "Years",
+		"DE": "Jahre",
+		"FR": "Années",
+		"IT": "Anni"
+	},
+	"Edi3UnitOptionBLL": {
+		"EN": "Barrels",
+		"DE": "Barrels",
+		"FR": "Barils",
+		"IT": "Botti"
+	},
+	"Edi3UnitOptionCMT": {
+		"EN": "cm",
+		"DE": "cm",
+		"FR": "cm",
+		"IT": "cm"
+	},
+	"Edi3UnitOptionDAY": {
+		"EN": "Days",
+		"DE": "Tage",
+		"FR": "Jours",
+		"IT": "Giorni"
+	},
+	"Edi3UnitOptionFOT": {
+		"EN": "ft",
+		"DE": "ft",
+		"FR": "ft",
+		"IT": "ft"
+	},
+	"Edi3UnitOptionFTK": {
+		"EN": "ft²",
+		"DE": "ft²",
+		"FR": "ft²",
+		"IT": "ft²"
+	},
+	"Edi3UnitOptionFTQ": {
+		"EN": "ft³",
+		"DE": "ft³",
+		"FR": "ft³",
+		"IT": "ft³"
+	},
+	"Edi3UnitOptionGLL": {
+		"EN": "Gallons",
+		"DE": "Gallons",
+		"FR": "Gallons",
+		"IT": "Galloni"
+	},
+	"Edi3UnitOptionGRM": {
+		"EN": "g",
+		"DE": "g",
+		"FR": "g",
+		"IT": "g"
+	},
+	"Edi3UnitOptionHUR": {
+		"EN": "h",
+		"DE": "h",
+		"FR": "h",
+		"IT": "h"
+	},
+	"Edi3UnitOptionINH": {
+		"EN": "in",
+		"DE": "in",
+		"FR": "in",
+		"IT": "in"
+	},
+	"Edi3UnitOptionKGM": {
+		"EN": "kg",
+		"DE": "kg",
+		"FR": "kg",
+		"IT": "kg"
+	},
+	"Edi3UnitOptionKMT": {
+		"EN": "km",
+		"DE": "km",
+		"FR": "km",
+		"IT": "km"
+	},
+	"Edi3UnitOptionKWH": {
+		"EN": "kWh",
+		"DE": "kWh",
+		"FR": "kWh",
+		"IT": "kWh"
+	},
+	"Edi3UnitOptionLBR": {
+		"EN": "lb",
+		"DE": "lb",
+		"FR": "lb",
+		"IT": "lb"
+	},
+	"Edi3UnitOptionLTR": {
+		"EN": "l",
+		"DE": "l",
+		"FR": "l",
+		"IT": "l"
+	},
+	"Edi3UnitOptionMIN": {
+		"EN": "min",
+		"DE": "min",
+		"FR": "min",
+		"IT": "min"
+	},
+	"Edi3UnitOptionMMT": {
+		"EN": "mm",
+		"DE": "mm",
+		"FR": "mm",
+		"IT": "mm"
+	},
+	"Edi3UnitOptionMON": {
+		"EN": "Months",
+		"DE": "Monate",
+		"FR": "Mois",
+		"IT": "Mesi"
+	},
+	"Edi3UnitOptionMTK": {
+		"EN": "m²",
+		"DE": "m²",
+		"FR": "m²",
+		"IT": "m²"
+	},
+	"Edi3UnitOptionMTQ": {
+		"EN": "m³",
+		"DE": "m³",
+		"FR": "m³",
+		"IT": "m³"
+	},
+	"Edi3UnitOptionMTR": {
+		"EN": "m",
+		"DE": "m",
+		"FR": "m",
+		"IT": "m"
+	},
+	"Edi3UnitOptionPCE": {
+		"EN": "pcs.",
+		"DE": "Stk.",
+		"FR": "pc.",
+		"IT": "pc."
+	},
+	"Edi3UnitOptionSET": {
+		"EN": "Set",
+		"DE": "Satz",
+		"FR": "Ensem.",
+		"IT": "Set"
+	},
+	"Edi3UnitOptionSTN": {
+		"EN": "tn (US)",
+		"DE": "tn (US)",
+		"FR": "tn (US)",
+		"IT": "tn (US)"
+	},
+	"Edi3UnitOptionTNE": {
+		"EN": "t",
+		"DE": "t",
+		"FR": "t",
+		"IT": "t"
+	},
+	"Edi3UnitOptionYRD": {
+		"EN": "yd",
+		"DE": "yd",
+		"FR": "yd",
+		"IT": "yd"
+	}
+}

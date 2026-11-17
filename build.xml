@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project name="edi3">
+
+	<target name="edi3" description="edi3">
+		<delete dir="bin" failonerror="false" quiet="true"/>
+		<delete failonerror="false" quiet="true">
+			<fileset dir=".">
+				<include name="**/.DS_Store"/>
+				<include name="*.jar"/>
+				<include name="*.war"/>
+			</fileset>
+		</delete>
+		<mkdir dir="bin/classes"/>
+		<mkdir dir="bin/lib"/>
+		<touch millis="0"> <!-- Overwrite possible existing classes -->
+			<fileset dir="bin"/>
+		</touch>
+		<copy todir="bin/classes" includeemptydirs="false" quiet="true">
+			<fileset dir="src">
+				<exclude name="**/*.java"/>
+			</fileset>
+		</copy>
+		<path id="classpath_app">
+			<fileset dir="lib" includes="*.jar"/>
+		</path>
+		<javac srcdir="src" destdir="bin/classes" classpathref="classpath_app" source="11" target="11"
+			   deprecation="true" debug="true" includeantruntime="false" failonerror="true">
+			<include name="**/*.java"/>
+			<compilerarg value="-Xlint:unchecked"/>
+		</javac>
+		<delete file="build/edi3.jar"/>
+		<touch datetime="now">
+			<fileset dir="bin"/>
+		</touch>
+		<zip destfile="build/edi3.jar">
+			<fileset dir="bin/classes"/>
+		</zip>
+		<echo level="info">JAR file written to build/edi3.jar</echo>
+	</target>
+
+</project>
