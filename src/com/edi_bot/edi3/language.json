@@ -5,6 +5,126 @@
 		"FR": "Message",
 		"IT": "Messaggio"
 	},
+	"Edi3Currency": {
+		"EN": "Currency",
+		"DE": "Währung",
+		"FR": "Monnaie",
+		"IT": "Valuta"
+	},
+	"Edi3Customer": {
+		"EN": "Customer",
+		"DE": "Kunde",
+		"FR": "Client",
+		"IT": "Cliente"
+	},
+	"Edi3CustomerBilling": {
+		"EN": "Billed company",
+		"DE": "Rechnungsempfänger",
+		"FR": "Destinataire de la facture",
+		"IT": "Destinatario della fattura"
+	},
+	"Edi3Destination": {
+		"EN": "Destination",
+		"DE": "Lieferadresse",
+		"FR": "Adresse de livraison",
+		"IT": "Indirizzo di consegna"
+	},
+	"Edi3Format": {
+		"EN": "Data format",
+		"DE": "Datenformat",
+		"FR": "Format de données",
+		"IT": "Formato dati"
+	},
+	"Edi3Forwarder": {
+		"EN": "Forwarder",
+		"DE": "Spediteur",
+		"FR": "Transporteur",
+		"IT": "Spedizione"
+	},
+	"Edi3GrossAmount": {
+		"EN": "Total gross value",
+		"DE": "Summe brutto",
+		"FR": "Total brut",
+		"IT": "Totale lordo"
+	},
+	"Edi3Language": {
+		"EN": "Language of the message",
+		"DE": "Sprache der Nachricht",
+		"FR": "Langue du message",
+		"IT": "Lingua del messaggio"
+	},
+	"Edi3MessageId": {
+		"EN": "Message nº",
+		"DE": "Nachrichtennr.",
+		"FR": "N° de message",
+		"IT": "N. di messaggio"
+	},
+	"Edi3NetAmount": {
+		"EN": "Total net",
+		"DE": "Summe netto",
+		"FR": "Total net",
+		"IT": "Totale netto"
+	},
+	"Edi3Origin": {
+		"EN": "Origin",
+		"DE": "Abgangsort",
+		"FR": "Lieu de départ",
+		"IT": "Luogo di partenza"
+	},
+	"Edi3PaymentDue": {
+		"EN": "Due date",
+		"DE": "Zahlungsziel",
+		"FR": "Délai de paiement",
+		"IT": "Termine di pagamento"
+	},
+	"Edi3PaymentId": {
+		"EN": "Payment terms (acronym)",
+		"DE": "Zahlungskonditionen (Kürzel)",
+		"FR": "Modalités de paiement (acronyme)",
+		"IT": "Modalità di pagamento (acronimo)"
+	},
+	"Edi3PaymentText": {
+		"EN": "Payment terms",
+		"DE": "Zahlungskonditionen",
+		"FR": "Modalités de paiement",
+		"IT": "Modalità di pagamento"
+	},
+	"Edi3PaymentTextDiscount": {
+		"EN": "Discount",
+		"DE": "Skonto",
+		"FR": "Remise",
+		"IT": "Sconto"
+	},
+	"Edi3PaymentTextNet": {
+		"EN": "Net",
+		"DE": "Netto",
+		"FR": "Net",
+		"IT": "Netto"
+	},
+	"Edi3Sent": {
+		"EN": "Sent date",
+		"DE": "Absendedatum",
+		"FR": "Date d'envoi",
+		"IT": "Data di invio"
+	},
+	"Edi3Subject": {
+		"EN": "Subject of the message",
+		"DE": "Betreff der Nachricht",
+		"FR": "L'objet de message",
+		"IT": "L'oggetto del messaggio"
+	},
+	"Edi3Supplier": {
+		"EN": "Supplier",
+		"DE": "Lieferant",
+		"FR": "Fournisseur",
+		"IT": "Fornitore"
+	},
+	"Edi3SupplierBilling": {
+		"EN": "Billing company",
+		"DE": "Rechnungsversender",
+		"FR": "Emetteur de la facture",
+		"IT": "Mittente della fattura"
+	},
 	"Edi3CountryOptionAR": {
 		"EN": "Argetinia",
 		"DE": "Argentinien",
@@ -467,53 +587,29 @@
 		"FR": "Afrique du Sud",
 		"IT": "Sud Africa"
 	},
-	"Edi3Currency": {
-		"EN": "Currency",
-		"DE": "Währung",
-		"FR": "Monnaie",
-		"IT": "Valuta"
+	"Edi3Email": {
+		"EN": "E-mail",
+		"DE": "E-Mail",
+		"FR": "E-mail",
+		"IT": "E-mail"
 	},
-	"Edi3Customer": {
-		"EN": "Customer",
-		"DE": "Kunde",
-		"FR": "Client",
-		"IT": "Cliente"
+	"Edi3EmailBody|": {
+		"EN": "Dear ladies and gentlemen,\n\nYou will find our message '|0' attached. |1\n\nThe attachment is a PDF according to the Edi-Bot-3 standard (see https://edi-bot.com/edi3). |2\n\nKind regards,",
+		"DE": "Sehr geehrte Damen und Herren,\n\nAnbei erhalten Sie im Anhang unsere Nachricht '|0'. |1\n\nDer Anhang ist ein PDF nach dem Edi-Bot-3-Standard (siehe https://edi-bot.com/edi3). |2\n\nMit freundlichen Grüßen,",
+		"FR": "Chers Mesdames et Messieurs,\n\nVous trouverez notre message '|0' en pièce jointe. |1\n\nLa pièce jointe est un PDF selon la norme Edi Bot 3 (voir https://edi-bot.com/edi3). |2\n\nCordialement,",
+		"IT": "Gentili signore e signori,\n\nIn allegato troverai il nostro messaggio '|0'. |1\n\nL'allegato è un PDF secondo lo standard Edi Bot 3 (vedi https://edi-bot.com/edi3). |2\n\nCordiali saluti,"
 	},
-	"Edi3CustomerBilling": {
-		"EN": "Billed company",
-		"DE": "Rechnungsempfänger",
-		"FR": "Destinataire de la facture",
-		"IT": "Destinatario della fattura"
+	"Edi3EmailBodyEncypted|": {
+		"EN": "The file is encrypted with your public key. It can be decrypted using the command:\n|0",
+		"DE": "Die Datei ist mit Ihrem öffentlichen Schlüssel verschlüsselt. Sie kann mit dem Befehl:\n|0\nentschlüsselt werden.",
+		"FR": "Le fichier est crypté avec votre clé publique. Vous pouvez le faire avec la commande:\n|0\nêtre décrypté.",
+		"IT": "Il file è crittografato con la vostra chiave pubblica. Può essere decrittografato con il comando:\n|0"
 	},
-	"Edi3Destination": {
-		"EN": "Destination",
-		"DE": "Lieferadresse",
-		"FR": "Adresse de livraison",
-		"IT": "Indirizzo di consegna"
-	},
-	"Edi3Error": {
-		"EN": "Error.",
-		"DE": "Fehler.",
-		"FR": "Erreur.",
-		"IT": "Errore."
-	},
-	"Edi3ErrorMismatch": {
-		"EN": "Data is not allowed.",
-		"DE": "Daten sind nicht zulässig.",
-		"FR": "Les dates ne sont pas autorisées.",
-		"IT": "Le date non sono consentite."
-	},
-	"Edi3ErrorMissing": {
-		"EN": "Data is missing.",
-		"DE": "Daten fehlen.",
-		"FR": "Données manquantes.",
-		"IT": "Dati mancanti."
-	},
-	"Edi3ErrorNotFound": {
-		"EN": "Data was not found.",
-		"DE": "Daten wurden nicht gefunden.",
-		"FR": "Données introuvables.",
-		"IT": "Dati non trovati."
+	"Edi3EmailBodyReference|": {
+		"EN": "The message refers to |0.",
+		"DE": "Die Nachricht bezieht sich auf |0.",
+		"FR": "Le message fait référence à |0.",
+		"IT": "Il messaggio fa riferimento a |0."
 	},
 	"Edi3Extra": {
 		"EN": "Extra",
@@ -647,6 +743,12 @@
 		"FR": "N° de dessin",
 		"IT": "N. di disegno"
 	},
+	"Edi3ExtraOptionDUNS": {
+		"EN": "DUNS",
+		"DE": "DUNS",
+		"FR": "DUNS",
+		"IT": "DUNS"
+	},
 	"Edi3ExtraOptionECLASS": {
 		"EN": "eCl@ss",
 		"DE": "eCl@ss",
@@ -695,6 +797,12 @@
 		"FR": "Longueur",
 		"IT": "Lunghezza"
 	},
+	"Edi3ExtraOptionPHONE": {
+		"EN": "Phone",
+		"DE": "Telefon",
+		"FR": "Téléphone",
+		"IT": "Telefono"
+	},
 	"Edi3ExtraOptionRESTRICTIONAL": {
 		"EN": "AL",
 		"DE": "AL",
@@ -712,6 +820,12 @@
 		"DE": "Absendedatum",
 		"FR": "Date d'envoi",
 		"IT": "Data di invio"
+	},
+	"Edi3ExtraOptionSSCC": {
+		"EN": "SSCC",
+		"DE": "SSCC",
+		"FR": "SSCC",
+		"IT": "SSCC"
 	},
 	"Edi3ExtraOptionSTOCKDESTINATION": {
 		"EN": "Storage of destination",
@@ -755,6 +869,12 @@
 		"FR": "Centre de coût fournisseur",
 		"IT": "Centro di costo del fornitore"
 	},
+	"Edi3ExtraOptionUSCC": {
+		"EN": "Unified Social Credit Code",
+		"DE": "Unified Social Credit Code",
+		"FR": "Unified Social Credit Code",
+		"IT": "Unified Social Credit Code"
+	},
 	"Edi3ExtraOptionWEIGHT": {
 		"EN": "Net weight",
 		"DE": "Nettogewicht",
@@ -796,12 +916,7 @@
 		"FR": "Textes",
 		"IT": "Testi"
 	},
-	"Edi3ExtraUrl": {
-		"EN": "URL",
-		"DE": "URL",
-		"FR": "URL",
-		"IT": "URL"
-	},
+	"Edi3ExtraUrl": "Edi3Url",
 	"Edi3ExtraUrlAdd": {
 		"EN": "Add a URL",
 		"DE": "URL hinzufügen",
@@ -831,30 +946,6 @@
 		"DE": "Werte",
 		"FR": "Valeurs",
 		"IT": "Valori"
-	},
-	"Edi3Format": {
-		"EN": "Data format",
-		"DE": "Datenformat",
-		"FR": "Format de données",
-		"IT": "Formato dati"
-	},
-	"Edi3Forwarder": {
-		"EN": "Forwarder",
-		"DE": "Spediteur",
-		"FR": "Transporteur",
-		"IT": "Spedizione"
-	},
-	"Edi3From": {
-		"EN": "from",
-		"DE": "von",
-		"FR": "de",
-		"IT": "da"
-	},
-	"Edi3GrossAmount": {
-		"EN": "Total gross value",
-		"DE": "Summe brutto",
-		"FR": "Total brut",
-		"IT": "Totale lordo"
 	},
 	"Edi3Item": {
 		"EN": "Item",
@@ -983,12 +1074,6 @@
 		"DE": "Mengeneinheit",
 		"FR": "Unité de mesure",
 		"IT": "Unità di misura"
-	},
-	"Edi3Language": {
-		"EN": "Language of the message",
-		"DE": "Sprache der Nachricht",
-		"FR": "Langue du message",
-		"IT": "Lingua del messaggio"
 	},
 	"Edi3LanguageOptionAR": {
 		"EN": "Arabic",
@@ -1266,24 +1351,6 @@
 		"FR": "Langue",
 		"IT": "Lingua"
 	},
-	"Edi3MessageId": {
-		"EN": "Message nº",
-		"DE": "Nachrichtennr.",
-		"FR": "N° de message",
-		"IT": "N. di messaggio"
-	},
-	"Edi3NetAmount": {
-		"EN": "Total net",
-		"DE": "Summe netto",
-		"FR": "Total net",
-		"IT": "Totale netto"
-	},
-	"Edi3Origin": {
-		"EN": "Origin",
-		"DE": "Abgangsort",
-		"FR": "Lieu de départ",
-		"IT": "Luogo di partenza"
-	},
 	"Edi3Parent": {
 		"EN": "Reference",
 		"DE": "Bezug",
@@ -1369,12 +1436,7 @@
 		"FR": "Pays",
 		"IT": "Paese"
 	},
-	"Edi3PartyEmail": {
-		"EN": "E-mail",
-		"DE": "E-Mail",
-		"FR": "E-mail",
-		"IT": "E-mail"
-	},
+	"Edi3PartyEmail": "Edi3Email",
 	"Edi3PartyEmployeeId": {
 		"EN": "Nº of the employee",
 		"DE": "Nr. des Angestellten",
@@ -1424,12 +1486,6 @@
 		"FR": "N° d'entreprise",
 		"IT": "N. di compagnia"
 	},
-	"Edi3PartyPhone": {
-		"EN": "Phone",
-		"DE": "Telefon",
-		"FR": "Téléphone",
-		"IT": "Telefono"
-	},
 	"Edi3PartyPostalCode": {
 		"EN": "Postal code",
 		"DE": "Postleitzahl",
@@ -1460,47 +1516,29 @@
 		"FR": "Identification fiscale internationale",
 		"IT": "Identificazione fiscale internazionale"
 	},
-	"Edi3PartyTaxPayerKeyShort": {
+	"Edi3PartyTaxPayerIdShort": {
 		"EN": "VAT nº",
 		"DE": "USt. Nr.",
 		"FR": "N° de TVA",
 		"IT": "N. di IVA"
-	},
-	"Edi3PaymentDue": {
-		"EN": "Due date",
-		"DE": "Zahlungsziel",
-		"FR": "Délai de paiement",
-		"IT": "Termine di pagamento"
-	},
-	"Edi3PaymentId": {
-		"EN": "Payment terms (acronym)",
-		"DE": "Zahlungskonditionen (Kürzel)",
-		"FR": "Modalités de paiement (acronyme)",
-		"IT": "Modalità di pagamento (acronimo)"
-	},
-	"Edi3PaymentText": {
-		"EN": "Payment terms",
-		"DE": "Zahlungskonditionen",
-		"FR": "Modalités de paiement",
-		"IT": "Modalità di pagamento"
-	},
-	"Edi3PaymentTextDiscount": {
-		"EN": "Discount",
-		"DE": "Skonto",
-		"FR": "Remise",
-		"IT": "Sconto"
-	},
-	"Edi3PaymentTextNet": {
-		"EN": "Net",
-		"DE": "Netto",
-		"FR": "Net",
-		"IT": "Netto"
 	},
 	"Edi3Pdf": {
 		"EN": "PDF",
 		"DE": "PDF",
 		"FR": "PDF",
 		"IT": "PDF"
+	},
+	"Edi3PrivateKey": {
+		"EN": "Private key",
+		"DE": "Privater Schlüssel",
+		"FR": "Clé privée",
+		"IT": "Chiave privata"
+	},
+	"Edi3PublicKey": {
+		"EN": "Public key",
+		"DE": "Öffentlicher Schlüssel",
+		"FR": "Clés publiques",
+		"IT": "Chiave pubblica"
 	},
 	"Edi3Receiver": {
 		"EN": "Receiver",
@@ -1519,6 +1557,12 @@
 		"DE": "Empf.",
 		"FR": "Dest.",
 		"IT": "Dest."
+	},
+	"Edi3Response": {
+		"EN": "Acknowledgement",
+		"DE": "Empfangsbestätigung",
+		"FR": "Accusé de réception",
+		"IT": "Ricevuta di ritorno"
 	},
 	"Edi3s": {
 		"EN": "Messages",
@@ -1544,29 +1588,11 @@
 		"FR": "Emet.",
 		"IT": "Mitt."
 	},
-	"Edi3Sent": {
-		"EN": "Sent date",
-		"DE": "Absendedatum",
-		"FR": "Date d'envoi",
-		"IT": "Data di invio"
-	},
-	"Edi3Subject": {
-		"EN": "Subject of the message",
-		"DE": "Betreff der Nachricht",
-		"FR": "L'objet de message",
-		"IT": "L'oggetto del messaggio"
-	},
-	"Edi3Supplier": {
-		"EN": "Supplier",
-		"DE": "Lieferant",
-		"FR": "Fournisseur",
-		"IT": "Fornitore"
-	},
-	"Edi3SupplierBilling": {
-		"EN": "Billing company",
-		"DE": "Rechnungsversender",
-		"FR": "Emetteur de la facture",
-		"IT": "Mittente della fattura"
+	"Edi3Success": {
+		"EN": "Success",
+		"DE": "Erfolg",
+		"FR": "Succès",
+		"IT": "Successo"
 	},
 	"Edi3Tax": {
 		"EN": "Tax",
@@ -1640,12 +1666,6 @@
 		"DE": "Test",
 		"FR": "Test",
 		"IT": "Test"
-	},
-	"Edi3To": {
-		"EN": "to",
-		"DE": "an",
-		"FR": "à",
-		"IT": "a"
 	},
 	"Edi3Total": {
 		"EN": "Total",
@@ -2252,5 +2272,53 @@
 		"DE": "yd",
 		"FR": "yd",
 		"IT": "yd"
+	},
+	"Edi3Url": {
+		"EN": "URL",
+		"DE": "URL",
+		"FR": "URL",
+		"IT": "yd"
+	},
+	"Error": {
+		"EN": "Error",
+		"DE": "Fehler",
+		"FR": "Erreur",
+		"IT": "Errore"
+	},
+	"ErrorMismatch": {
+		"EN": "Data is not allowed.",
+		"DE": "Daten sind nicht zulässig.",
+		"FR": "Les dates ne sont pas autorisées.",
+		"IT": "Le date non sono consentite."
+	},
+	"ErrorMismatch|": {
+		"EN": "|0 is not allowed.",
+		"DE": "|0 ist nicht zulässig.",
+		"FR": "|0 n'est pas autorisé.",
+		"IT": "|0 non è consentito."
+	},
+	"ErrorMissing": {
+		"EN": "Data is missing.",
+		"DE": "Daten fehlen.",
+		"FR": "Données manquantes.",
+		"IT": "Dati mancanti."
+	},
+	"ErrorMissing|": {
+		"EN": "|0 is missing.",
+		"DE": "|0 fehlt.",
+		"FR": "|0 est manquant.",
+		"IT": "|0 manca."
+	},
+	"ErrorNotFound": {
+		"EN": "Data was not found.",
+		"DE": "Daten wurden nicht gefunden.",
+		"FR": "Données introuvables.",
+		"IT": "Dati non trovati."
+	},
+	"ErrorNotFound|": {
+		"EN": "|0 was not found.",
+		"DE": "|0 wurde nicht gefunden.",
+		"FR": "|0 est introuvable.",
+		"IT": "|0 non è stato trovato."
 	}
 }

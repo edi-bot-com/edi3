@@ -1,59 +1,108 @@
-EDI-BOT/3 data format
+Edi-Bot-3 data format
 =
 
 What it is
 -
-EDI-BOT/3 is a simple data definition for exchanging business documents like orders, order confirmations and invoices.
+Edi-Bot-3 is a simple definition of the business documents that two companies exchange, such as orders, order
+confirmations and invoices.
 
-Wouldn't it be great to be able to establish digital communication channels to your business partners, without the need
-of getting your IT involved? With EDI-BOT/3 and AI this vision is in reach.
+The aim is a connection to a business partner without a project for the IT department. When a company says "we
+communicate via Edi-Bot-3", the format and the transmission channels are already decided.
 
-The EDI-BOT/3 data format delivers structure that addresses the needs of the involved parties:
-- Users can understand the exchanged data because it is embedded in a PDF that looks like a normal busines document.
-- Connected ERP system get clear data and if necessary references to other documents. 
-- EDI-BOT/3 is embedded in an infrastructure that enables AI agents to understand what your business partner require and
-  subsequently build the connection.
+Three kinds of reader use the same Edi-Bot-3-document:
 
-As a result EDI-BOT/3 is a simple yet flexible interface between companies.
+- A person reads a PDF that looks like an ordinary business document.
+- An ERP system reads the same content as data, including the references to earlier documents.
+- An AI agent reads, in the EDI-BOT-HUB, what the partner requires, and can then build the connection.
+
+Edi-Bot-3 is a small interface between companies, and it still has room for the fields that one partnership needs.
 
 How it works
 -
-EDI-BOT/3 embraces new developments in the field of artificial intelligence and tries to unleash the power of this
-development to the inter-company-communication.
 - Structure:
-  - The data format is build like any business document: A message consisting of multiple line items; added by 
-    party information, references to previous documents and tax relevant data.
-  - There are 24 message types (like order, order confirmation, quotation and invoices) available. Still all have the  
-    same structure. Implement it once use it everywhere.
-  - The most important values of the business document (article numbers, dates, quantities etc.) have their well-defined 
-    fields (so called "basic-fields") in EDI-BOT/3, while the great many of descriptive fields (so called 
-    "extra-fields") are put into a flexible segment that can be attached to each segment of the basic structure.
-  - Because the structure is rigid but the content of the extra-fields is flexible, it is very easy to find the fields
-    needed (especially when AI is used).
-  - For most use-cases the extra-fields are just needed to clear the order. After that, the basic-fields should be
-    enough to coordinate the business partners by exchanging updated dates, quantities or prices etc.
-  - For most participants the basic-fields will be sufficient.
-- JSON and PDF
-  - EDI-BOT/3 is a JSON data format that is embedded into a readable PDF/A.
-  - So technical processes can use the data as well as humans.
-  - ... and for archiving you just need to store the PDF/A.
-- Central repository for AI agents
-  - The repository is the only data source AI agents need to build communications channels between companies.
-  - Participants can publish their requirements and possibilities:
-    - The message types they receive and send.
-    - The extra-fields they require and send.
-    - The communication channels they offer.
+  - A message has the parts of a business document: the parties, the line items, the references to earlier documents
+    and the tax.
+  - There are 24 message types, for example order, order confirmation, quotation and invoice. Every type has the same
+    structure, so the structure is implemented once.
+  - Values that almost every document has, such as article numbers, dates and quantities, are basic fields. Each of
+    them has a fixed place in the message without redundandencies.
+  - Every other value, such as a drawing number, a weight or a remark, is an extra field. Extra fields can be attached
+    to each part of the message.
+  - The fixed places make the basic fields easy to find, which also helps an AI agent. The extra fields carry all the
+    individual data two companies want to exchange.
+  - Extra fields are mostly needed while the business is being set up, for example to clear an order. After that, the
+    basic fields are enough to exchange updated dates, quantities and prices.
+  - For many participants the basic fields are enough on their own.
+- JSON and PDF:
+  - The message is JSON inside a PDF/A that a person can read. A program uses the JSON. An archive stores the PDF/A.
+  - On the way to the partner, the PDF/A can be encrypted with the public key that the partner has published in the
+    EDI-BOT-HUB.
+  - The sender signs the PDF/A. The partner checks the signature with the sender's public key from the EDI-BOT-HUB.
+  - A digital signature ensures that a received document was issued by the sender.
+  - Through the build-in public key / private key infrastructure trust can be established easily.
+- The Edi-Bot-3-message travels by web service or by e-mail.
+  - A REST web service receives the signed PDF. When the receiver has published a public key, that PDF is encrypted.
+  - By e-mail, the same PDF is the attachment.
+  - Both channels are configured in the same way for every participant.
+- The clients to the Edi-Bot-3-network are open source.
+  - Download: https://github.com/edi-bot-com/edi3
+  - The languages so far are Java 11 and Python 3.
+
+The central EDI-BOT-HUB
+-
+A central EDI-BOT-HUB at https://hub.edi-bot.net coordinates the connection between the participants.
+
+- It holds all the communication parameters for every Edi-Bot-3 participant.
+- These communication parameters are available only through white-listing. So only an accepted partner can read them.
+- Further more very company chooses how it appears:
+  - Hidden: the company is not listed. A partner that is already white-listed can still read its parameters.
+  - Visible: the company is listed. A new partner asks the company itself before it is put on the white list.
+  - Open: the company is listed and publishes an e-mail address where a new partner can ask to be connected.
+- After a partner is white-listed, a web service or an AI agent (via MCP) can download the parameters and open the
+  connection.
+- A company publishes:
+  - the message types it processes and the message types it sends
+  - the extra fields it processes and the extra fields it sends
+  - the channels it offers, a web service, e-mail, or both
+  - the public key that others use to encrypt messages to it and to check its signatures
+- A new public key or a new address, for example the mailbox that receives the messages, is published together with the
+  time from which it is valid. A partner then uses the configuration that is valid when it sends.
+- A client checks the parameters before it sends, and so it uses the current key and the current address.
+- For an AI agent, the EDI-BOT-HUB is the source it needs in order to build a channel and the mapping of the
+  extra-fields.
+- Use of https://hub.edi-bot.net is free of charge.
+- A company onboards itself.
 
 Why is this a good idea?
 -
-- Fast setup of intercompany connections without involvment of the IT.
-- The flexible data structure with a small kernel can be used for special tasks and still be understood by most of the
-  participants.
-- With EDI-BOT/3 data extracted by AI from everywhere can be used in processes of the ERP systems.
+
+- A connection can be set up without an IT project.
+- The kernel of the message is small. Extra fields cover the special cases, and other participants can still read the
+  basic fields.
+- Data that an AI system has taken from somewhere else can be written into an Edi-Bot-3 message and then taken over by
+  an ERP system.
+- One reader handles all 24 message types, because an order, a dispatch note and an invoice have the same shape.
+- A PDF/A is the message. Embedded in it a JSON holds the data for technical processes. The PDF has as digital signature
+  that ensures it's origin.
+- The same file is sent to a web service or by e-mail. A partner that can only receive mail uses the same format as a
+  partner with a web service.
+- Each participant has a fixed party id, so both sides always name the same companies.
+- A line can point at the earlier document it belongs to. An invoice line can name its order line, and the link
+  between the two documents is part of the data.
+- The extra fields a partner uses are published in the EDI-BOT-HUB, with an English description and a direction:
+  inbound, outbound, or both. An agent maps the fields from that description. A private field whose id starts with "-"
+  are removed before the message is sent, and the private note stays with the sender.
+- The EDI-BOT-HUB publishes the certificate and the parameters of the transmission channel with a validity period.
+- A client checks the EDI-BOT-HUB before it sends, so it always uses the key and the address that are valid.
+- Security is paramount. So communication parameters are given only to white-listed partners.
+- The EDI-BOT-HUB is free of charge, and a company onboards itself.
+- The data-standard is very small, if only the basic fields are used.
 
 Hints
 -
-- The web-site of the project is https://edi-bot.com/edi3
+
+- The website of the project is https://edi-bot.com/edi3
+- The GitHub EDI-BOT-HUB is https://github.com/edi-bot-com/edi3
 - We tried to use only the essential libraries.
 - To compile the project you need the following libraries:
   - gson-2.8.5.jar
@@ -63,3 +112,7 @@ Hints
     - https://archive.apache.org/dist/pdfbox/2.0.34/pdfbox-app-2.0.34.jar
   - xmpbox-2.0.34.jar
     - https://archive.apache.org/dist/pdfbox/2.0.34/xmpbox-2.0.34.jar
+  - javax.mail.jar (JavaMail 1.6)
+    - https://repo1.maven.org/maven2/com/sun/mail/javax.mail/1.6.2/javax.mail-1.6.2.jar
+  - activation.jar (required by JavaMail on Java 11)
+    - https://repo1.maven.org/maven2/javax/activation/activation/1.1.1/activation-1.1.1.jar

@@ -5,25 +5,33 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 
 /**
- * An extra data segment containing a date.
+ * An extra whose value is a date: when a cumulative quantity was reset, when a document was sent.
  *
- * @author Copyright phitera.com, All rights reserved.
+ * <p>The date is a {@link java.util.Calendar}. JSON writes it as {@code yyyy-MM-dd'T'HH:mm:ssZ}.
+ * A date without a time is stored as 23:59:59 of that day by {@link com.edi_bot.edi3.util.Edi3Util}.
+ * Create one through {@link Edi3Extras#setDate} or {@link Edi3Extras#addDate}.
+ * Arrival and dispatch of a line are not extras. They are fields of {@link Edi3Item}.
+ *
+ * @author Copyright edi-bot.com, All rights reserved.
  */
 public class Edi3ExtraDate extends Edi3Extra {
 	/**
-	 * The date of this feature.
+	 * The timestamp this extra talks about. A missing time of day means the end of that day once the JSON is read back.
+	 * Which day it is (a reset, a send date or other) is decided by {@link #getExtra()}.
 	 */
 	private Calendar Date = null;
 
 	/**
-	 * The date of this feature.
+	 * The timestamp this extra talks about. A missing time of day means the end of that day once the JSON is read back.
+	 * Which day it is (a reset, a send date or other) is decided by {@link #getExtra()}.
 	 */
 	public void setDate(Calendar date) {
 		Date = date;
 	}
 
 	/**
-	 * The date of this feature.
+	 * The timestamp this extra talks about. A missing time of day means the end of that day once the JSON is read back.
+	 * Which day it is (a reset, a send date or other) is decided by {@link #getExtra()}.
 	 */
 	public Calendar getDate() {
 		return Date;
@@ -32,7 +40,7 @@ public class Edi3ExtraDate extends Edi3Extra {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * If "true", this Object is empty.
+	 * {@code true} when no date and no text are set.
 	 */
 	@Override
 	public boolean isEmpty() {
@@ -40,7 +48,7 @@ public class Edi3ExtraDate extends Edi3Extra {
 	}
 
 	/**
-	 * Clones this.
+	 * Copy of this date extra. The sort position is cleared.
 	 */
 	@Override
 	public Edi3ExtraDate clone() {
@@ -55,7 +63,7 @@ public class Edi3ExtraDate extends Edi3Extra {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Returns the name of this bean (may contain '${...}').
+	 * One-line label for logs: the extra id and the date in the exchange format.
 	 */
 	@Override
 	public String toString() {

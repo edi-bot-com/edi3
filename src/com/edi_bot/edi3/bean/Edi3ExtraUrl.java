@@ -3,25 +3,31 @@ package com.edi_bot.edi3.bean;
 import com.edi_bot.edi3.util.Edi3Util;
 
 /**
- * An extra data segment containing a URL.
+ * An extra whose value is a link: a drawing file, a portal page, a tracking page.
  *
- * @author Copyright phitera.com, All rights reserved.
+ * <p>The PDF prints the link so a person can open it. The URL itself is {@link #getUrl()}.
+ * {@link #getText()} is the caption. Create one through {@link Edi3Extras#setUrl} or {@link Edi3Extras#addUrl}.
+ *
+ * @author Copyright edi-bot.com, All rights reserved.
  */
 public class Edi3ExtraUrl extends Edi3Extra {
 	/**
-	 * The URL. Required.
+	 * Absolute link this extra points at. Required for a useful extra.
+	 * Blank text is stored as {@code null}. The kind of link is {@link #getExtra()}, and the caption is {@link #getText()}.
 	 */
 	private String Url = null;
 
 	/**
-	 * The URL. Required.
+	 * Absolute link this extra points at. Required for a useful extra.
+	 * Blank text is stored as {@code null}. The kind of link is {@link #getExtra()}, and the caption is {@link #getText()}.
 	 */
 	public void setUrl(String value) {
 		Url = Edi3Util.toNull(value, 0);
 	}
 
 	/**
-	 * The URL. Required.
+	 * Absolute link this extra points at. Required for a useful extra.
+	 * Blank text is stored as {@code null}. The kind of link is {@link #getExtra()}, and the caption is {@link #getText()}.
 	 */
 	public String getUrl() {
 		return Url;
@@ -30,7 +36,7 @@ public class Edi3ExtraUrl extends Edi3Extra {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * If "true", this Object is empty.
+	 * {@code true} when both the URL and the text are empty.
 	 */
 	@Override
 	public boolean isEmpty() {
@@ -38,7 +44,7 @@ public class Edi3ExtraUrl extends Edi3Extra {
 	}
 
 	/**
-	 * Clones this.
+	 * Copy of this URL extra. The sort position is cleared.
 	 */
 	@Override
 	public Edi3ExtraUrl clone() {
@@ -53,7 +59,7 @@ public class Edi3ExtraUrl extends Edi3Extra {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Returns the name of this bean (may contain '${...}').
+	 * One-line label for logs: the extra id and the URL.
 	 */
 	@Override
 	public String toString() {

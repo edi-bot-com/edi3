@@ -5,25 +5,31 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Relation to line items in previous documents
+ * A pointer from a line to the earlier document it belongs to.
  *
- * @author Copyright phitera.com, All rights reserved.
+ * <p>An invoice line points at the order it settles. A dispatch line points at the order it ships.
+ * {@link #getType()} is the message type of that earlier document, {@link #getMessageId()} is its
+ * {@link Edi3#getMessageId()}, and {@link #getItemId()} is the line id in that document.
+ * Leave the line id empty when the reference is to the whole document.
+ * Build these through {@link Edi3Item#setParent} or {@link Edi3Item#addParent} rather than by hand.
+ *
+ * @author Copyright edi-bot.com, All rights reserved.
  */
 public class Edi3Parent {
 	/**
-	 * The type of the parent document. Required. Restricted to the message types listed in {@link Edi3}. Required.
+	 * The type of the parent document. Required. Restricted to the message types listed in {@link Edi3}.
 	 */
 	private String Type = null;
 
 	/**
-	 * The type of the parent document. Required. Restricted to the message types listed in {@link Edi3}. Required.
+	 * The type of the parent document. Required. Restricted to the message types listed in {@link Edi3}.
 	 */
 	public void setType(String value) {
-		Type = value == null ? null : Edi3Util.toNull(value.toUpperCase(), 32);
+		Type = Edi3Util.toId(value, 32);
 	}
 
 	/**
-	 * The type of the parent document. Required. Restricted to the message types listed in {@link Edi3}. Required.
+	 * The type of the parent document. Required. Restricted to the message types listed in {@link Edi3}.
 	 */
 	public String getType() {
 		return Type;
@@ -56,26 +62,22 @@ public class Edi3Parent {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The identification of the line item in the previous document to which the current line item relates to. It must
-	 * be an exact match to {@link Edi3Item#getItemId()} of the item in the previous document.
+	 * The identification of the line item in the previous document to which the current line item relates to. 
+	 * Required. Cut to 32 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
 	 */
 	private String ItemId = null;
 
 	/**
-	 * The identification of the line item in the previous document to which the current line item relates to. It must
-	 * be an exact match to {@link Edi3Item#getItemId()} of the item in the previous document.
+	 * The identification of the line item in the previous document to which the current line item relates to. 
+	 * Required. Cut to 32 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
 	 */
 	public void setItemId(String value) {
-		int i = Edi3Util.toInt(value);
-		if (i != 0 && value != null && !value.contains(".")) {
-			value = "" + i; // Make sure it is an integer
-		}
-		ItemId = Edi3Util.toNull(value, 32);
+		ItemId = Edi3Util.toId(value, 32);
 	}
 
 	/**
-	 * The identification of the line item in the previous document to which the current line item relates to. It must
-	 * be an exact match to {@link Edi3Item#getItemId()} of the item in the previous document.
+	 * The identification of the line item in the previous document to which the current line item relates to. 
+	 * Required. Cut to 32 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
 	 */
 	public String getItemId() {
 		return ItemId;
@@ -84,19 +86,22 @@ public class Edi3Parent {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The additional features of this object.
+	 * Extra fields that belong to this reference, for a remark about why the line points at that document.
+	 * Returns {@code null} when there are none.
 	 */
 	private Edi3Extras Extras = null;
 
 	/**
-	 * The additional features of this object.
+	 * Extra fields that belong to this reference, for a remark about why the line points at that document.
+	 * Returns {@code null} when there are none.
 	 */
 	public void setExtras(Edi3Extras value) {
 		Extras = value;
 	}
 
 	/**
-	 * The additional features of this object.
+	 * Extra fields that belong to this reference, for a remark about why the line points at that document.
+	 * Returns {@code null} when there are none.
 	 */
 	public Edi3Extras getExtras() {
 		if (Extras != null && Extras.isEmpty()) {
@@ -106,7 +111,7 @@ public class Edi3Parent {
 	}
 
 	/**
-	 * The additional features of this object. Never null.
+	 * Extra fields of this reference. Never {@code null}: the container is created when it is missing.
 	 */
 	public Edi3Extras findExtras() {
 		if (Extras == null) {
@@ -118,15 +123,19 @@ public class Edi3Parent {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Checks this Object and returns all fieldnames, with an error, if something is not valid.
+	 * Checks this reference. The document type and the message id are required. The line id may be empty.
+	 * Returns an empty map when the reference is valid.
+	 *
+	 * @param edi  The message, passed on to the extras.
+	 * @param path Prefix of the field names, for example {@code Items_0_Parents_0_}.
 	 */
 	public Map<String, Object> check(Edi3 edi, String path) {
 		Map<String, Object> errors = new LinkedHashMap<>();
 		if (Type == null) {
-			errors.put(path + "Type", "${Edi3ErrorMissing}");
+			errors.put(path + "Type", "${ErrorMissing}");
 		}
 		if (MessageId == null) {
-			errors.put(path + "MessageId", "${Edi3ErrorMissing}");
+			errors.put(path + "MessageId", "${ErrorMissing}");
 		}
 		if (Extras != null) {
 			errors.putAll(Extras.check(edi, false, path + "Extras_"));
@@ -135,14 +144,17 @@ public class Edi3Parent {
 	}
 
 	/**
-	 * If "true", this Object is empty.
+	 * {@code true} when no type, message id, line id or extra has been set.
+	 * {@link Edi3Item#normalize} removes such a reference.
 	 */
 	public boolean isEmpty() {
 		return ((Extras == null || Extras.isEmpty()) && ItemId == null && MessageId == null && Type == null);
 	}
 
 	/**
-	 * Normalizes this object.
+	 * Drops empty extras on this reference.
+	 *
+	 * @param export When {@code true}, extras whose id starts with {@link Edi3Extra#PREFIXINTERNAL} are removed.
 	 */
 	public void normalize(boolean export) {
 		if (Extras != null) {
@@ -154,7 +166,7 @@ public class Edi3Parent {
 	}
 
 	/**
-	 * Clones this.
+	 * Deep copy of the reference, including the extras.
 	 */
 	@Override
 	public Edi3Parent clone() {
@@ -169,7 +181,7 @@ public class Edi3Parent {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Returns the name of this bean (may contain '${...}').
+	 * One-line label for logs: the document type as a <code>${Edi3TypeOption…}</code> placeholder, the message id and the line id.
 	 */
 	@Override
 	public String toString() {

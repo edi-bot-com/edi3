@@ -4,32 +4,37 @@ import com.edi_bot.edi3.util.Edi3Util;
 import java.util.Map;
 
 /**
- * An extra data segment containing a monetary amount. Amounts are only allowed when the message type contains monetary
- * amounts and when the parent-object is {@link Edi3} or {@link Edi3Item}.
+ * A sum of money attached to a message or to a line: a freight charge, a discount, a packaging fee.
  *
- * @author Copyright phitera.com, All rights reserved.
+ * <p>The amount is the whole sum for that parent, in {@link Edi3#getCurrency()}, not a unit price.
+ * It is added to the net by {@link com.edi_bot.edi3.util.Edi3Util#calc}. A number that only explains a calculation,
+ * such as a weight, is an {@link Edi3ExtraValue} and is not added.
+ * Amounts are allowed only on {@link Edi3} and {@link Edi3Item}, and only on message types that carry prices.
+ * {@link Edi3Extras#check} reports an amount anywhere else.
+ *
+ * @author Copyright edi-bot.com, All rights reserved.
  */
 public class Edi3ExtraAmount extends Edi3Extra {
 	/**
-	 * The amount. This amount always represents the whole amount of this type for the parent object, If you want to
-	 * give amounts to explain your calculation, use ExtraValue to do this. The currency of the ammout can be found in
-	 * {@link Edi3#getCurrency()}.
+	 * The sum of money for this extra, in {@link Edi3#getCurrency()}. It is the whole amount for the parent,
+	 * for example the freight of the line, not a price per piece.
+	 * A figure that only explains the calculation belongs in {@link Edi3ExtraValue} and is not added to the net.
 	 */
 	private double Amount = 0;
 
 	/**
-	 * The amount. This amount always represents the whole amount of this type for the parent object, If you want to
-	 * give amounts to explain your calculation, use ExtraValue to do this. The currency of the ammout can be found in
-	 * {@link Edi3#getCurrency()}.
+	 * The sum of money for this extra, in {@link Edi3#getCurrency()}. It is the whole amount for the parent,
+	 * for example the freight of the line, not a price per piece.
+	 * A figure that only explains the calculation belongs in {@link Edi3ExtraValue} and is not added to the net.
 	 */
 	public void setAmount(double amount) {
 		Amount = amount;
 	}
 
 	/**
-	 * The amount. This amount always represents the whole amount of this type for the parent object, If you want to
-	 * give amounts to explain your calculation, use ExtraValue to do this. The currency of the ammout can be found in
-	 * {@link Edi3#getCurrency()}.
+	 * The sum of money for this extra, in {@link Edi3#getCurrency()}. It is the whole amount for the parent,
+	 * for example the freight of the line, not a price per piece.
+	 * A figure that only explains the calculation belongs in {@link Edi3ExtraValue} and is not added to the net.
 	 */
 	public double getAmount() {
 		return Amount;
@@ -70,22 +75,24 @@ public class Edi3ExtraAmount extends Edi3Extra {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Checks this Object and returns all fieldnames, with an error, if something is not valid.
+	 * Checks this amount. The extra id is required. A tax id must name a tax on the message.
+	 * {@link #TAXIDITEM} is allowed only on a line, where it means "use the line's own tax".
+	 * Returns the map from {@link Edi3Extra#check}, with further entries when the tax id is wrong.
 	 */
 	public Map<String, Object> check(Edi3 edi, String path) {
 		Map<String, Object> errors = super.check(edi, path);
 		if (TaxId != null) {
 			if (TAXIDITEM.equals(TaxId) && !path.startsWith("Items_")) {
-				errors.put(path + "TaxId", "${Edi3ErrorMismatch}");
+				errors.put(path + "TaxId", "${ErrorMismatch}");
 			} else if (edi.findTax(TaxId, 0) == null) {
-				errors.put(path + "TaxId", "${Edi3ErrorNotFound}");
+				errors.put(path + "TaxId", "${ErrorNotFound}");
 			}
 		}
 		return errors;
 	}
 
 	/**
-	 * If "true", this Object is empty.
+	 * {@code true} when the amount is 0 and no text is set. A tax id alone does not count as content.
 	 */
 	@Override
 	public boolean isEmpty() {
@@ -93,7 +100,7 @@ public class Edi3ExtraAmount extends Edi3Extra {
 	}
 
 	/**
-	 * Clones this.
+	 * Copy of this amount. The sort position is cleared.
 	 */
 	@Override
 	public Edi3ExtraAmount clone() {
@@ -108,7 +115,7 @@ public class Edi3ExtraAmount extends Edi3Extra {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Returns the name of this bean (may contain '${...}').
+	 * One-line label for logs: the extra id and the amount with two decimal places.
 	 */
 	@Override
 	public String toString() {

@@ -9,18 +9,28 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The extra data of a parent-object.
+ * The extra fields of one message, line, party, tax or parent reference.
  *
- * @author Copyright phitera.com, All rights reserved.
+ * <p>Six lists, one per kind of value. Texts are words, ids are codes, values are measured numbers,
+ * dates are days, amounts are money, and URLs are links. The id of each entry says what the value means.
+ * Standard ids are the {@code EXTRA…} constants on {@link Edi3Extra}.
+ *
+ * <p>For each kind there are three calls. {@code get…} returns the list, or {@code null} when it is missing
+ * or empty, which is what you want when you are only reading. {@code find…()} with no id creates the list
+ * so you can append. {@code find…(id)} returns the entry with that id, or {@code null}.
+ * {@code set…} updates the first entry with that id, or adds one. {@code add…} always appends, so the same
+ * id can occur twice. {@link #find(String, int...)} searches every list.
+ *
+ * @author Copyright edi-bot.com, All rights reserved.
  */
 public class Edi3Extras {
 	/**
-	 * The list of texts.
+	 * Free-text extras of this parent, such as the article description or a remark.
 	 */
 	private List<Edi3ExtraText> Texts = null; // Don't use "= new ArrayList<>()" for JSON might fill it with "null" anyway
 
 	/**
-	 * The list of texts.
+	 * Free-text extras of this parent. Returns {@code null} when there are none, so a reader can skip the list.
 	 */
 	public List<Edi3ExtraText> getTexts() {
 		if (Texts != null && Texts.isEmpty()) {
@@ -30,7 +40,7 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * The list of texts.
+	 * Free-text extras of this parent. Never {@code null}: the list is created when it is missing, so you can append.
 	 */
 	public List<Edi3ExtraText> findTexts() {
 		if (Texts == null) {
@@ -40,19 +50,19 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Find a text using the ID of the feature and the optional index.
+	 * The text extra with this id, or {@code null} when this parent has none. The id match ignores case.
 	 *
-	 * @param featureid The ID of the feature to find (case-insensitive).
+	 * @param extra The ID of the feature to find (case-insensitive).
 	 * @param index     If there are several candidates, return the candidate at this index (starting at 0).
 	 */
-	public Edi3ExtraText findText(String featureid, int... index) {
-		if (featureid == null || Texts == null) {
+	public Edi3ExtraText findText(String extra, int... index) {
+		if (extra == null || Texts == null) {
 			return null;
 		}
 		int findindex = (index == null || index.length == 0 ? 0 : index[0]);
 		int i = -1;
 		while (++i < Texts.size()) {
-			if (featureid.equalsIgnoreCase(Texts.get(i).getExtra())) {
+			if (extra.equalsIgnoreCase(Texts.get(i).getExtra())) {
 				if (findindex <= 0) {
 					return Texts.get(i);
 				}
@@ -63,22 +73,22 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Sets a text. If the ID of the feature exists, it will be replaced, otherwise this feature is added.
+	 * Stores words under this id. An existing text with the same id is overwritten. Otherwise one is added. Returns {@code null} when the id is missing.
 	 *
-	 * @param featureid The ID of the feature to set (case-insensitive).
+	 * @param extra The ID of the feature to set (case-insensitive).
 	 * @param text      The verbal description of this feature.
 	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
 	 */
-	public Edi3ExtraText setText(String featureid, String text, int... sort) {
-		if (featureid == null) {
+	public Edi3ExtraText setText(String extra, String text, int... sort) {
+		if (extra == null) {
 			return null;
 		}
-		Edi3ExtraText feature = findText(featureid);
+		Edi3ExtraText feature = findText(extra);
 		if (feature == null) {
 			feature = new Edi3ExtraText();
 			findTexts().add(feature);
 		}
-		feature.setExtra(featureid);
+		feature.setExtra(extra);
 		feature.setText(text);
 		if (sort != null && sort.length > 0 && sort[0] > 0) {
 			feature.setSort(sort[0]);
@@ -87,19 +97,19 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Adds a text.
+	 * Appends another text extra, even when this id is already used. Use this when the same remark id occurs twice. Returns {@code null} when the id is missing.
 	 *
-	 * @param featureid The ID of the feature to add.
+	 * @param extra The ID of the feature to add.
 	 * @param text      The verbal description of this feature.
 	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
 	 */
-	public Edi3ExtraText addText(String featureid, String text, int... sort) {
-		if (featureid == null) {
+	public Edi3ExtraText addText(String extra, String text, int... sort) {
+		if (extra == null) {
 			return null;
 		}
 		Edi3ExtraText feature = new Edi3ExtraText();
 		findTexts().add(feature);
-		feature.setExtra(featureid);
+		feature.setExtra(extra);
 		feature.setText(text);
 		if (sort != null && sort.length > 0 && sort[0] > 0) {
 			feature.setSort(sort[0]);
@@ -110,12 +120,12 @@ public class Edi3Extras {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The list of IDs.
+	 * Identifier extras of this parent, such as a GTIN, a GLN or a second article number.
 	 */
 	private List<Edi3ExtraId> Ids = null; // Don't use "= new ArrayList<>()" for JSON might fill it with "null" anyway
 
 	/**
-	 * The list of IDs.
+	 * Identifier extras of this parent. Returns {@code null} when there are none.
 	 */
 	public List<Edi3ExtraId> getIds() {
 		if (Ids != null && Ids.isEmpty()) {
@@ -125,7 +135,7 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * The list of IDs.
+	 * Identifier extras of this parent. Never {@code null}: the list is created when it is missing, so you can append.
 	 */
 	public List<Edi3ExtraId> findIds() {
 		if (Ids == null) {
@@ -135,19 +145,19 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Find an ID using the ID of the feature and the optional index.
+	 * The identifier extra with this id, or {@code null} when this parent has none. The id match ignores case.
 	 *
-	 * @param featureid The ID of the feature to find (case-insensitive).
+	 * @param extra The ID of the feature to find (case-insensitive).
 	 * @param index     If there are several candidates, return the candidate at this index (starting at 0).
 	 */
-	public Edi3ExtraId findId(String featureid, int... index) {
-		if (featureid == null || Ids == null) {
+	public Edi3ExtraId findId(String extra, int... index) {
+		if (extra == null || Ids == null) {
 			return null;
 		}
 		int findindex = (index == null || index.length == 0 ? 0 : index[0]);
 		int i = -1;
 		while (++i < Ids.size()) {
-			if (featureid.equalsIgnoreCase(Ids.get(i).getExtra())) {
+			if (extra.equalsIgnoreCase(Ids.get(i).getExtra())) {
 				if (findindex <= 0) {
 					return Ids.get(i);
 				}
@@ -158,23 +168,23 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Sets an ID. If the ID of the feature exists, it will be replaced, otherwise this feature is added.
+	 * Stores a code under this id, for example a GTIN. An existing entry with the same id is overwritten. Returns {@code null} when the feature id is missing.
 	 *
-	 * @param featureid The ID of the feature to set (case-insensitive).
+	 * @param extra The ID of the feature to set (case-insensitive).
 	 * @param text      The verbal description of this feature.
 	 * @param id        The identification.
 	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
 	 */
-	public Edi3ExtraId setId(String featureid, String text, String id, int... sort) {
-		if (featureid == null) {
+	public Edi3ExtraId setId(String extra, String text, String id, int... sort) {
+		if (extra == null) {
 			return null;
 		}
-		Edi3ExtraId feature = findId(featureid);
+		Edi3ExtraId feature = findId(extra);
 		if (feature == null) {
 			feature = new Edi3ExtraId();
 			findIds().add(feature);
 		}
-		feature.setExtra(featureid);
+		feature.setExtra(extra);
 		feature.setText(text);
 		feature.setId(id);
 		if (sort != null && sort.length > 0 && sort[0] > 0) {
@@ -184,20 +194,20 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Adds an ID.
+	 * Appends another identifier extra, even when this id is already used. Returns {@code null} when the feature id is missing.
 	 *
-	 * @param featureid The ID of the feature to add.
+	 * @param extra The ID of the feature to add.
 	 * @param text      The verbal description of this feature.
 	 * @param id        The identification.
 	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
 	 */
-	public Edi3ExtraId addId(String featureid, String text, String id, int... sort) {
-		if (featureid == null) {
+	public Edi3ExtraId addId(String extra, String text, String id, int... sort) {
+		if (extra == null) {
 			return null;
 		}
 		Edi3ExtraId feature = new Edi3ExtraId();
 		findIds().add(feature);
-		feature.setExtra(featureid);
+		feature.setExtra(extra);
 		feature.setText(text);
 		feature.setId(id);
 		if (sort != null && sort.length > 0 && sort[0] > 0) {
@@ -209,12 +219,12 @@ public class Edi3Extras {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The list of values.
+	 * Measured numbers of this parent, such as a weight or a lead time. These are not added to the price.
 	 */
 	private List<Edi3ExtraValue> Values = null; // Don't use "= new ArrayList<>()" for JSON might fill it with "null" anyway
 
 	/**
-	 * The list of values.
+	 * Measured numbers of this parent. Returns {@code null} when there are none. Not added to the price.
 	 */
 	public List<Edi3ExtraValue> getValues() {
 		if (Values != null && Values.isEmpty()) {
@@ -224,7 +234,7 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * The list of values.
+	 * Measured numbers of this parent. Never {@code null}: the list is created when it is missing, so you can append.
 	 */
 	public List<Edi3ExtraValue> findValues() {
 		if (Values == null) {
@@ -234,19 +244,19 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Find a value using the ID of the feature and the optional index.
+	 * The measured number with this id, or {@code null}. A weight or a length lives here. A sum of money is an amount.
 	 *
-	 * @param featureid The ID of the feature to find (case-insensitive).
+	 * @param extra The ID of the feature to find (case-insensitive).
 	 * @param index     If there are several candidates, return the candidate at this index (starting at 0).
 	 */
-	public Edi3ExtraValue findValue(String featureid, int... index) {
-		if (featureid == null || Values == null) {
+	public Edi3ExtraValue findValue(String extra, int... index) {
+		if (extra == null || Values == null) {
 			return null;
 		}
 		int findindex = (index == null || index.length == 0 ? 0 : index[0]);
 		int i = -1;
 		while (++i < Values.size()) {
-			if (featureid.equalsIgnoreCase(Values.get(i).getExtra())) {
+			if (extra.equalsIgnoreCase(Values.get(i).getExtra())) {
 				if (findindex <= 0) {
 					return Values.get(i);
 				}
@@ -257,24 +267,24 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Sets a value. If the ID of the feature exists, it will be replaced, otherwise this feature is added.
+	 * Stores a measured number under this id. An existing entry with the same id is overwritten. The number is not added to the price.
 	 *
-	 * @param featureid The ID of the feature to set (case-insensitive).
+	 * @param extra The ID of the feature to set (case-insensitive).
 	 * @param text      The verbal description of this feature.
 	 * @param value     The value.
 	 * @param unit      The unit. If a fixed unit from {@link Edi3Item} is used, the defined unit is assumed.
 	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
 	 */
-	public Edi3ExtraValue setValue(String featureid, String text, double value, String unit, int... sort) {
-		if (featureid == null) {
+	public Edi3ExtraValue setValue(String extra, String text, double value, String unit, int... sort) {
+		if (extra == null) {
 			return null;
 		}
-		Edi3ExtraValue feature = findValue(featureid);
+		Edi3ExtraValue feature = findValue(extra);
 		if (feature == null) {
 			feature = new Edi3ExtraValue();
 			findValues().add(feature);
 		}
-		feature.setExtra(featureid);
+		feature.setExtra(extra);
 		feature.setText(text);
 		feature.setValue(value);
 		feature.setUnit(unit);
@@ -285,21 +295,21 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Adds a value.
+	 * Appends another measured number, even when this id is already used. The number is not added to the price.
 	 *
-	 * @param featureid The ID of the feature to add.
+	 * @param extra The ID of the feature to add.
 	 * @param text      The verbal description of this feature.
 	 * @param value     The value.
 	 * @param unit      The unit. If a fixed unit from {@link Edi3Item} is used, the defined unit is assumed.
 	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
 	 */
-	public Edi3ExtraValue addValue(String featureid, String text, double value, String unit, int... sort) {
-		if (featureid == null) {
+	public Edi3ExtraValue addValue(String extra, String text, double value, String unit, int... sort) {
+		if (extra == null) {
 			return null;
 		}
 		Edi3ExtraValue feature = new Edi3ExtraValue();
 		findValues().add(feature);
-		feature.setExtra(featureid);
+		feature.setExtra(extra);
 		feature.setText(text);
 		feature.setValue(value);
 		feature.setUnit(unit);
@@ -312,12 +322,12 @@ public class Edi3Extras {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The list of dates.
+	 * Date extras of this parent, such as the day a cumulative quantity was reset.
 	 */
 	private List<Edi3ExtraDate> Dates = null; // Don't use "= new ArrayList<>()" for JSON might fill it with "null" anyway
 
 	/**
-	 * The list of dates.
+	 * Date extras of this parent. Returns {@code null} when there are none.
 	 */
 	public List<Edi3ExtraDate> getDates() {
 		if (Dates != null && Dates.isEmpty()) {
@@ -327,7 +337,7 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * The list of dates. Never null.
+	 * Date extras of this parent. Never {@code null}: the list is created when it is missing. Append with {@link #addDate}.
 	 */
 	public List<Edi3ExtraDate> findDates() {
 		if (Dates == null) {
@@ -337,19 +347,19 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Find a date using the ID of the feature and the optional index.
+	 * The date extra with this id, or {@code null}.
 	 *
-	 * @param featureid The ID of the feature to find (case-insensitive).
+	 * @param extra The ID of the feature to find (case-insensitive).
 	 * @param index     If there are several candidates, return the candidate at this index (starting at 0).
 	 */
-	public Edi3ExtraDate findDate(String featureid, int... index) {
-		if (featureid == null || Dates == null) {
+	public Edi3ExtraDate findDate(String extra, int... index) {
+		if (extra == null || Dates == null) {
 			return null;
 		}
 		int findindex = (index == null || index.length == 0 ? 0 : index[0]);
 		int i = -1;
 		while (++i < Dates.size()) {
-			if (featureid.equalsIgnoreCase(Dates.get(i).getExtra())) {
+			if (extra.equalsIgnoreCase(Dates.get(i).getExtra())) {
 				if (findindex <= 0) {
 					return Dates.get(i);
 				}
@@ -360,23 +370,23 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Sets a date. If the ID of the feature exists, it will be replaced, otherwise this feature is added.
+	 * Stores a day under this id. An existing entry with the same id is overwritten. A missing time of day means the end of that day once the JSON is read back.
 	 *
-	 * @param featureid The ID of the feature to set (case-insensitive).
+	 * @param extra The ID of the feature to set (case-insensitive).
 	 * @param text      The verbal description of this feature.
 	 * @param date      The date.
 	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
 	 */
-	public Edi3ExtraDate setDate(String featureid, String text, Calendar date, int... sort) {
-		if (featureid == null) {
+	public Edi3ExtraDate setDate(String extra, String text, Calendar date, int... sort) {
+		if (extra == null) {
 			return null;
 		}
-		Edi3ExtraDate feature = findDate(featureid);
+		Edi3ExtraDate feature = findDate(extra);
 		if (feature == null) {
 			feature = new Edi3ExtraDate();
 			findDates().add(feature);
 		}
-		feature.setExtra(featureid);
+		feature.setExtra(extra);
 		feature.setText(text);
 		feature.setDate(date);
 		if (sort != null && sort.length > 0 && sort[0] > 0) {
@@ -386,20 +396,20 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Adds a date.
+	 * Appends another date extra, even when this id is already used.
 	 *
-	 * @param featureid The ID of the feature to add.
+	 * @param extra The ID of the feature to add.
 	 * @param text      The verbal description of this feature.
 	 * @param date      The amount.
 	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
 	 */
-	public Edi3ExtraDate addDate(String featureid, String text, Calendar date, int... sort) {
-		if (featureid == null) {
+	public Edi3ExtraDate addDate(String extra, String text, Calendar date, int... sort) {
+		if (extra == null) {
 			return null;
 		}
 		Edi3ExtraDate feature = new Edi3ExtraDate();
 		findDates().add(feature);
-		feature.setExtra(featureid);
+		feature.setExtra(extra);
 		feature.setText(text);
 		feature.setDate(date);
 		if (sort != null && sort.length > 0 && sort[0] > 0) {
@@ -411,14 +421,15 @@ public class Edi3Extras {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The list of amounts. Amounts are only allowed when the message type contains monetary amounts and when the
-	 * parent-object is {@link Edi3} or {@link Edi3Item}.
+	 * Monetary extras of this parent: freight, a discount, packaging. Added to the net by
+	 * {@link com.edi_bot.edi3.util.Edi3Util#calc}. Allowed only on a message or a line, and only when that
+	 * message type carries prices.
 	 */
 	private List<Edi3ExtraAmount> Amounts = null; // Don't use "= new ArrayList<>()" for JSON might fill it with "null" anyway
 
 	/**
-	 * The list of amounts. Amounts are only allowed when the message type contains monetary amounts and when the
-	 * parent-object is {@link Edi3} or {@link Edi3Item}.
+	 * Monetary extras of this parent. Returns {@code null} when there are none.
+	 * Allowed only on a message or a line of a message type that carries prices.
 	 */
 	public List<Edi3ExtraAmount> getAmounts() {
 		if (Amounts != null && Amounts.isEmpty()) {
@@ -428,8 +439,8 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * The list of amounts. Amounts are only allowed when the message type contains monetary amounts and when the
-	 * parent-object is {@link Edi3} or {@link Edi3Item}. Never null.
+	 * Monetary extras of this parent. Never {@code null}: the list is created when it is missing.
+	 * Allowed only on a message or a line of a message type that carries prices.
 	 */
 	public List<Edi3ExtraAmount> findAmounts() {
 		if (Amounts == null) {
@@ -439,19 +450,19 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Find an amount using the ID of the feature and the optional index.
+	 * The monetary extra with this id, or {@code null}. The sum is added to the net when the document is calculated.
 	 *
-	 * @param featureid The ID of the feature to find (case-insensitive).
+	 * @param extra The ID of the feature to find (case-insensitive).
 	 * @param index     If there are several candidates, return the candidate at this index (starting at 0).
 	 */
-	public Edi3ExtraAmount findAmount(String featureid, int... index) {
-		if (featureid == null || Amounts == null) {
+	public Edi3ExtraAmount findAmount(String extra, int... index) {
+		if (extra == null || Amounts == null) {
 			return null;
 		}
 		int findindex = (index == null || index.length == 0 ? 0 : index[0]);
 		int i = -1;
 		while (++i < Amounts.size()) {
-			if (featureid.equalsIgnoreCase(Amounts.get(i).getExtra())) {
+			if (extra.equalsIgnoreCase(Amounts.get(i).getExtra())) {
 				if (findindex <= 0) {
 					return Amounts.get(i);
 				}
@@ -462,24 +473,24 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Sets an amount. If the ID of the feature exists, it will be replaced, otherwise this feature is added.
+	 * Stores a sum of money under this id, in the currency of the message. An existing entry with the same id is overwritten. The sum is the whole amount, not a unit price.
 	 *
-	 * @param featureid The ID of the feature to set (case-insensitive).
+	 * @param extra The ID of the feature to set (case-insensitive).
 	 * @param text      The verbal description of this feature.
 	 * @param amount    The amount.
 	 * @param taxid     The id of the tax to apply to this amount.
 	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
 	 */
-	public Edi3ExtraAmount setAmount(String featureid, String text, double amount, String taxid, int... sort) {
-		if (featureid == null) {
+	public Edi3ExtraAmount setAmount(String extra, String text, double amount, String taxid, int... sort) {
+		if (extra == null) {
 			return null;
 		}
-		Edi3ExtraAmount feature = findAmount(featureid);
+		Edi3ExtraAmount feature = findAmount(extra);
 		if (feature == null) {
 			feature = new Edi3ExtraAmount();
 			findAmounts().add(feature);
 		}
-		feature.setExtra(featureid);
+		feature.setExtra(extra);
 		feature.setText(text);
 		feature.setAmount(amount);
 		feature.setTaxId(taxid);
@@ -490,21 +501,21 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Adds an amount.
+	 * Appends another sum of money, even when this id is already used. Each sum is added to the net.
 	 *
-	 * @param featureid The ID of the feature to add.
+	 * @param extra The ID of the feature to add.
 	 * @param text      The verbal description of this feature.
 	 * @param amount    The amount.
 	 * @param taxid     The id of the tax to apply to this amount.
 	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
 	 */
-	public Edi3ExtraAmount addAmount(String featureid, String text, double amount, String taxid, int... sort) {
-		if (featureid == null) {
+	public Edi3ExtraAmount addAmount(String extra, String text, double amount, String taxid, int... sort) {
+		if (extra == null) {
 			return null;
 		}
 		Edi3ExtraAmount feature = new Edi3ExtraAmount();
 		findAmounts().add(feature);
-		feature.setExtra(featureid);
+		feature.setExtra(extra);
 		feature.setText(text);
 		feature.setAmount(amount);
 		feature.setTaxId(taxid);
@@ -517,12 +528,12 @@ public class Edi3Extras {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The list of URLs.
+	 * Links of this parent, such as a drawing file or a tracking page.
 	 */
 	private List<Edi3ExtraUrl> Urls = null; // Don't use "= new ArrayList<>()" for JSON might fill it with "null" anyway
 
 	/**
-	 * The list of URLs.
+	 * Links of this parent. Returns {@code null} when there are none.
 	 */
 	public List<Edi3ExtraUrl> getUrls() {
 		if (Urls != null && Urls.isEmpty()) {
@@ -532,7 +543,7 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * The list of URLs. Never null.
+	 * Links of this parent. Never {@code null}: the list is created when it is missing. Append with {@link #addUrl}.
 	 */
 	public List<Edi3ExtraUrl> findUrls() {
 		if (Urls == null) {
@@ -542,19 +553,19 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Find a URL using the ID of the feature and the optional index.
+	 * The link with this id, or {@code null}.
 	 *
-	 * @param featureid The ID of the feature to find (case-insensitive).
+	 * @param extra The ID of the feature to find (case-insensitive).
 	 * @param index     If there are several candidates, return the candidate at this index (starting at 0).
 	 */
-	public Edi3ExtraUrl findUrl(String featureid, int... index) {
-		if (featureid == null || Urls == null) {
+	public Edi3ExtraUrl findUrl(String extra, int... index) {
+		if (extra == null || Urls == null) {
 			return null;
 		}
 		int findindex = (index == null || index.length == 0 ? 0 : index[0]);
 		int i = -1;
 		while (++i < Urls.size()) {
-			if (featureid.equalsIgnoreCase(Urls.get(i).getExtra())) {
+			if (extra.equalsIgnoreCase(Urls.get(i).getExtra())) {
 				if (findindex <= 0) {
 					return Urls.get(i);
 				}
@@ -565,23 +576,23 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Sets a URL. If the ID of the feature exists, it will be replaced, otherwise this feature is added.
+	 * Stores a link under this id. An existing entry with the same id is overwritten. The PDF prints it as a clickable caption.
 	 *
-	 * @param featureid The ID of the feature to set (case-insensitive).
+	 * @param extra The ID of the feature to set (case-insensitive).
 	 * @param text      The verbal description of this feature.
 	 * @param url       The URL.
 	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
 	 */
-	public Edi3ExtraUrl setUrl(String featureid, String text, String url, int... sort) {
-		if (featureid == null) {
+	public Edi3ExtraUrl setUrl(String extra, String text, String url, int... sort) {
+		if (extra == null) {
 			return null;
 		}
-		Edi3ExtraUrl feature = findUrl(featureid);
+		Edi3ExtraUrl feature = findUrl(extra);
 		if (feature == null) {
 			feature = new Edi3ExtraUrl();
 			findUrls().add(feature);
 		}
-		feature.setExtra(featureid);
+		feature.setExtra(extra);
 		feature.setText(text);
 		feature.setUrl(url);
 		if (sort != null && sort.length > 0 && sort[0] > 0) {
@@ -591,20 +602,20 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Adds a URL.
+	 * Appends another link, even when this id is already used.
 	 *
-	 * @param featureid The ID of the feature to add.
+	 * @param extra The ID of the feature to add.
 	 * @param text      The verbal description of this feature.
 	 * @param url       The URL.
 	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
 	 */
-	public Edi3ExtraUrl addUrl(String featureid, String text, String url, int... sort) {
-		if (featureid == null) {
+	public Edi3ExtraUrl addUrl(String extra, String text, String url, int... sort) {
+		if (extra == null) {
 			return null;
 		}
 		Edi3ExtraUrl feature = new Edi3ExtraUrl();
 		findUrls().add(feature);
-		feature.setExtra(featureid);
+		feature.setExtra(extra);
 		feature.setText(text);
 		feature.setUrl(url);
 		if (sort != null && sort.length > 0 && sort[0] > 0) {
@@ -616,20 +627,20 @@ public class Edi3Extras {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Find a feature over all included features using the ID of the feature and the optional index.
+	 * The extra with this id, from any of the six lists. Use this when you know the id but not whether it was stored as text, id, value, date, amount or URL. Returns {@code null} when nothing matches. The id match ignores case.
 	 *
-	 * @param featureid The ID of the feature to find (case-insensitive).
+	 * @param extra The ID of the feature to find (case-insensitive).
 	 * @param index     If there are several candidates, return the candidate at this index (starting at 0).
 	 */
-	public Edi3Extra find(String featureid, int... index) {
-		if (featureid == null || Amounts == null) {
+	public Edi3Extra find(String extra, int... index) {
+		if (extra == null || Amounts == null) {
 			return null;
 		}
 		int i;
 		int findindex = (index == null || index.length == 0 ? 0 : index[0]);
 		i = -1;
 		while (++i < Texts.size()) {
-			if (featureid.equalsIgnoreCase(Texts.get(i).getExtra())) {
+			if (extra.equalsIgnoreCase(Texts.get(i).getExtra())) {
 				if (findindex <= 0) {
 					return Texts.get(i);
 				}
@@ -638,7 +649,7 @@ public class Edi3Extras {
 		}
 		i = -1;
 		while (++i < Ids.size()) {
-			if (featureid.equalsIgnoreCase(Ids.get(i).getExtra())) {
+			if (extra.equalsIgnoreCase(Ids.get(i).getExtra())) {
 				if (findindex <= 0) {
 					return Ids.get(i);
 				}
@@ -647,7 +658,7 @@ public class Edi3Extras {
 		}
 		i = -1;
 		while (++i < Values.size()) {
-			if (featureid.equalsIgnoreCase(Values.get(i).getExtra())) {
+			if (extra.equalsIgnoreCase(Values.get(i).getExtra())) {
 				if (findindex <= 0) {
 					return Values.get(i);
 				}
@@ -656,7 +667,7 @@ public class Edi3Extras {
 		}
 		i = -1;
 		while (++i < Dates.size()) {
-			if (featureid.equalsIgnoreCase(Dates.get(i).getExtra())) {
+			if (extra.equalsIgnoreCase(Dates.get(i).getExtra())) {
 				if (findindex <= 0) {
 					return Dates.get(i);
 				}
@@ -665,7 +676,7 @@ public class Edi3Extras {
 		}
 		i = -1;
 		while (++i < Amounts.size()) {
-			if (featureid.equalsIgnoreCase(Amounts.get(i).getExtra())) {
+			if (extra.equalsIgnoreCase(Amounts.get(i).getExtra())) {
 				if (findindex <= 0) {
 					return Amounts.get(i);
 				}
@@ -674,7 +685,7 @@ public class Edi3Extras {
 		}
 		i = -1;
 		while (++i < Urls.size()) {
-			if (featureid.equalsIgnoreCase(Urls.get(i).getExtra())) {
+			if (extra.equalsIgnoreCase(Urls.get(i).getExtra())) {
 				if (findindex <= 0) {
 					return Urls.get(i);
 				}
@@ -687,7 +698,14 @@ public class Edi3Extras {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Checks this Object and returns all fieldnames, with an error, if something is not valid.
+	 * Checks every extra in these lists.
+	 * Each extra needs an id. An amount is an error when {@code withamounts} is {@code false},
+	 * because parties, taxes and parent references cannot carry money.
+	 * Returns a map that is empty when everything is valid. Keys are field paths. Values are translation keys.
+	 *
+	 * @param edi         The message, passed on to each extra.
+	 * @param withamounts {@code true} on a message or a line, {@code false} on a party, a tax or a parent reference.
+	 * @param path        Prefix of the field names, for example {@code Items_0_Extras_}.
 	 */
 	public Map<String, Object> check(Edi3 edi, boolean withamounts, String path) {
 		Map<String, Object> errors = new HashMap<>();
@@ -705,7 +723,7 @@ public class Edi3Extras {
 		}
 		if (Amounts != null && !Amounts.isEmpty()) {
 			if (!withamounts) {
-				errors.put(path + "Amounts", "${Edi3ErrorMismatch}");
+				errors.put(path + "Amounts", "${ErrorMismatch}");
 			} else {
 				errors.putAll(checkExtra(edi, Amounts, path + "_Amounts"));
 			}
@@ -717,14 +735,18 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Normalizes this list of features.
+	 * Checks one of the six lists. A missing entry is reported. Each entry is checked on its own.
+	 *
+	 * @param edi      The message.
+	 * @param features The list to check.
+	 * @param path     Prefix of the field names for this list.
 	 */
 	protected Map<String, Object> checkExtra(Edi3 edi, List<? extends Edi3Extra> features, String path) {
 		Map<String, Object> errors = new HashMap<>();
 		int i = -1;
 		while (++i < features.size()) {
 			if (features.get(i) == null) {
-				errors.put(path + i, "${Edi3ErrorMissing}");
+				errors.put(path + i, "${ErrorMissing}");
 			} else {
 				errors.putAll(features.get(i).check(edi, path + i + "_"));
 			}
@@ -733,14 +755,19 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * If "true", this Object is empty.
+	 * {@code true} when every list is missing or empty.
+	 * The parent then treats the extras as absent and {@code getExtras()} returns {@code null}.
 	 */
 	public boolean isEmpty() {
 		return (Texts == null || Texts.isEmpty()) && (Ids == null || Ids.isEmpty()) && (Values == null || Values.isEmpty()) && (Dates == null || Dates.isEmpty()) && (Amounts == null || Amounts.isEmpty()) && (Urls == null || Urls.isEmpty());
 	}
 
 	/**
-	 * Normalizes this object.
+	 * Drops empty extras and extras without an id, and assigns a sort position to each remaining one.
+	 * Positions that collide are moved up until they are unique.
+	 *
+	 * @param export When {@code true}, extras whose id starts with {@link Edi3Extra#PREFIXINTERNAL} are removed.
+	 *               Pass {@code true} on the copy you send.
 	 */
 	public void normalize(boolean export) {
 		int maxsort = 0;
@@ -784,12 +811,18 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Normalizes this list of features.
+	 * Drops empty entries from one list and gives each remaining entry a unique sort position.
+	 * Returns the highest position used, so the next list can continue after it.
+	 *
+	 * @param export   When {@code true}, an id that starts with {@link Edi3Extra#PREFIXINTERNAL} is dropped.
+	 * @param features The list to clean.
+	 * @param maxsort  Highest position already assigned.
+	 * @param sorts    Positions already used.
 	 */
 	protected int normalizeExtra(boolean export, List<? extends Edi3Extra> features, int maxsort, Set<Integer> sorts) {
 		int i = features.size();
 		while (--i >= 0) {
-			if (features.get(i) == null || features.get(i).getExtra() == null || features.get(i).isEmpty() || (export && features.get(i).getExtra().startsWith(Edi3Extra.EXTRAINTERNAL))) {
+			if (features.get(i) == null || features.get(i).getExtra() == null || features.get(i).isEmpty() || (export && features.get(i).getExtra().startsWith(Edi3Extra.PREFIXINTERNAL))) {
 				features.remove(i);
 			} else {
 				if (features.get(i).getSort() != 0) {
@@ -809,7 +842,7 @@ public class Edi3Extras {
 	}
 
 	/**
-	 * Clones this.
+	 * Deep copy of every list. Empty entries are left out. Changing the copy does not change this container.
 	 */
 	@Override
 	public Edi3Extras clone() {
@@ -868,7 +901,7 @@ public class Edi3Extras {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Returns the name of this bean (may contain '${...}').
+	 * One-line label for logs: the extras of each list, separated by {@code /}.
 	 */
 	@Override
 	public String toString() {

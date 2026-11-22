@@ -9,29 +9,38 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * An item.
+ * One line of an Edi-Bot-3 message: an article or a service, with its quantity, dates and price.
  *
- * @author Copyright phitera.com, All rights reserved.
+ * <p>The line id is unique inside the message. The article is identified by the customer's number, the
+ * supplier's number, or both. The quantity is in {@link #getUnit()}. A quantity of 0 means the line is
+ * cancelled by the customer or rejected by the supplier, depending on who sends the message.
+ * Dates in the future are requested or confirmed. Dates in the past are the moment it happened.
+ *
+ * <p>{@link #getParents()} ties this line to the line it answers, for example the order line behind an
+ * invoice line. {@link #setParent} keeps a single reference of that document type.
+ * {@link #addParent} keeps several. Drawing numbers, weights and barcodes are not fields of this class.
+ * Put them on {@link #findExtras()}.
+ *
+ * @author Copyright edi-bot.com, All rights reserved.
  */
 public class Edi3Item {
 	/**
-	 * The identification of the line item; this number must be unique within this message. Required.
+	 * The identification of the line item; this number must be unique within this message. 
+	 * Required. Cut to 32 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
 	 */
 	private String ItemId = null;
 
 	/**
-	 * The identification of the line item; this number must be unique within this message. Required.
+	 * The identification of the line item; this number must be unique within this message. 
+	 * Required. Cut to 32 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
 	 */
 	public void setItemId(String value) {
-		int i = Edi3Util.toInt(value);
-		if (i != 0 && value != null && !value.contains(".")) {
-			value = "" + i; // Make sure it is an integer
-		}
-		ItemId = Edi3Util.toNull(value, 32);
+		ItemId = Edi3Util.toId(value, 32);
 	}
 
 	/**
-	 * The identification of the line item; this number must be unique within this message. Required.
+	 * The identification of the line item; this number must be unique within this message. 
+	 * Required. Cut to 32 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
 	 */
 	public String getItemId() {
 		return ItemId;
@@ -40,12 +49,16 @@ public class Edi3Item {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * This element contains the list of all line items in previous documents to which this line item relates to.
+	 * Earlier documents this line belongs to, for example the order and the order line an invoice line settles.
+	 * Returns {@code null} when this line has no such reference. Use {@link #findParents()} to add one.
+	 * Each entry is an {@link Edi3Parent}: a document type, that document's message id, and optionally its line id.
 	 */
 	private List<Edi3Parent> Parents = null; // Don't use "= new ArrayList<>()" for JSON might fill it with "null" anyway
 
 	/**
-	 * This element contains the list of all line items in previous documents to which this line item relates to.
+	 * Earlier documents this line belongs to, for example the order and the order line an invoice line settles.
+	 * Returns {@code null} when this line has no such reference. Use {@link #findParents()} to add one.
+	 * Each entry is an {@link Edi3Parent}: a document type, that document's message id, and optionally its line id.
 	 */
 	public List<Edi3Parent> getParents() {
 		if (Parents != null && Parents.isEmpty()) {
@@ -55,8 +68,8 @@ public class Edi3Item {
 	}
 
 	/**
-	 * This element contains the list of all line items in previous documents to which this line item relates to. Never
-	 * null.
+	 * Earlier documents this line belongs to. Never {@code null}: the list is created when it is missing.
+	 * Prefer {@link #setParent} or {@link #addParent} when you have the type and the message id at hand.
 	 */
 	public List<Edi3Parent> findParents() {
 		if (Parents == null) {
@@ -66,10 +79,13 @@ public class Edi3Item {
 	}
 
 	/**
-	 * Find a parent using the type of the parent-document and the optional index.
+	 * The reference from this line to an earlier document of the given type.
+	 * Use it to read the order id stored on a confirmation line, or the second reference when a line points at two
+	 * documents of the same type. Returns {@code null} when this line has no parent of that type.
+	 * The type is one of the {@code TYPE…} constants on {@link Edi3}. The comparison ignores case.
 	 *
 	 * @param type  The type of the parent-document.
-	 * @param index If there are several candidates, return the candidate at this index (starting at 0).
+	 * @param index When several parents share that type, which one to return. The first is 0. Omitted means 0.
 	 */
 	public Edi3Parent findParent(String type, int... index) {
 		type = Edi3Util.toId(type, 32);
@@ -90,11 +106,14 @@ public class Edi3Item {
 	}
 
 	/**
-	 * Sets a value. If the type of the parent-document exists, it will be replaced, otherwise this parent is added.
+	 * Records which earlier document this line answers, replacing a previous reference of the same type.
+	 * Call this for the usual case of one order behind a confirmation, or one delivery behind an invoice.
+	 * A second call with the same type overwrites the message id. Use {@link #addParent} when the line really
+	 * refers to two documents of the same type. Returns {@code null} when the type or the message id is missing.
 	 *
-	 * @param type      The type of the parent document.
-	 * @param messageid The identification of the previous document.
-	 * @param itemid    The (optional) identification of the line item in the previous document.
+	 * @param type      Document type of the earlier message, one of the {@code TYPE…} constants on {@link Edi3}.
+	 * @param messageid {@link Edi3#getMessageId()} of that earlier message. Matched exactly.
+	 * @param itemid    Optional {@link Edi3Item#getItemId()} of the line in that message. Omitted leaves the line id unchanged.
 	 */
 	public Edi3Parent setParent(String type, String messageid, String... itemid) {
 		type = Edi3Util.toId(type, 32);
@@ -115,11 +134,13 @@ public class Edi3Item {
 	}
 
 	/**
-	 * Adds a parent.
+	 * Appends another reference to an earlier document, even when this line already refers to that type.
+	 * Use this when one invoice line settles two order lines, or one dispatch line collects two orders.
+	 * Returns the new {@link Edi3Parent}, or {@code null} when the type or the message id is missing.
 	 *
-	 * @param type      The type of the parent document.
-	 * @param messageid The identification of the previous document.
-	 * @param itemid    The (optional) identification of the line item in the previous document.
+	 * @param type      Document type of the earlier message, one of the {@code TYPE…} constants on {@link Edi3}.
+	 * @param messageid {@link Edi3#getMessageId()} of that earlier message. Matched exactly.
+	 * @param itemid    Optional line id in that earlier message.
 	 */
 	public Edi3Parent addParent(String type, String messageid, String... itemid) {
 		type = Edi3Util.toId(type, 32);
@@ -633,19 +654,25 @@ public class Edi3Item {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The additional features of this object.
+	 * Extra fields of this line: article text, drawing, weight, barcode, a second article number, a surcharge.
+	 * Returns {@code null} when the line has none. The ids are the {@code EXTRA…} constants on {@link Edi3Extra},
+	 * or an id the two companies have agreed. Use {@link #findExtras()} to add one.
 	 */
 	private Edi3Extras Extras = null;
 
 	/**
-	 * The additional features of this object.
+	 * Extra fields of this line: article text, drawing, weight, barcode, a second article number, a surcharge.
+	 * Returns {@code null} when the line has none. The ids are the {@code EXTRA…} constants on {@link Edi3Extra},
+	 * or an id the two companies have agreed. Use {@link #findExtras()} to add one.
 	 */
 	public void setExtras(Edi3Extras value) {
 		Extras = value;
 	}
 
 	/**
-	 * The additional features of this object.
+	 * Extra fields of this line: article text, drawing, weight, barcode, a second article number, a surcharge.
+	 * Returns {@code null} when the line has none. The ids are the {@code EXTRA…} constants on {@link Edi3Extra},
+	 * or an id the two companies have agreed. Use {@link #findExtras()} to add one.
 	 */
 	public Edi3Extras getExtras() {
 		if (Extras != null && Extras.isEmpty()) {
@@ -655,7 +682,9 @@ public class Edi3Item {
 	}
 
 	/**
-	 * The additional features of this object. Never null.
+	 * Extra fields of this line. Never {@code null}: the container is created when it is missing.
+	 * Choose {@code setText}, {@code setId}, {@code setValue}, {@code setDate}, {@code setAmount} or {@code setUrl}
+	 * by the kind of value. {@code set…} replaces the first extra with that id. {@code add…} appends another one.
 	 */
 	public Edi3Extras findExtras() {
 		if (Extras == null) {
@@ -667,20 +696,25 @@ public class Edi3Item {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Checks this Object and returns all fieldnames, with an error, if something is not valid.
+	 * Checks this line. The line id is required. Each parent is checked. A tax id must name a tax on the message.
+	 * Returns an empty map when the line is valid. The caller on {@link Edi3#check()} drops that empty map.
+	 * Keys look like {@code Items_0_ItemId}. Values are translation keys such as <code>${ErrorMissing}</code>.
+	 *
+	 * @param edi  The message this line belongs to, used to resolve the tax id.
+	 * @param path Prefix of the field names in the result, for example {@code Items_0_}.
 	 */
 	public Map<String, Object> check(Edi3 edi, String path) {
 		Map<String, Object> errors = new LinkedHashMap<>();
 		int i;
 		if (ItemId == null) {
-			errors.put(path + "ItemId", "${Edi3ErrorMissing}");
+			errors.put(path + "ItemId", "${ErrorMissing}");
 		}
 		i = -1;
 		while (++i < findParents().size()) {
 			errors.putAll(findParents().get(i).check(edi, path + "Parents_" + i + "_"));
 		}
 		if (TaxId != null && edi.findTax(TaxId, 0) == null) {
-			errors.put(path + "TaxId", "${Edi3ErrorNotFound}");
+			errors.put(path + "TaxId", "${ErrorNotFound}");
 		}
 		if (Extras != null) {
 			errors.putAll(Extras.check(edi, true, path + "Extras_"));
@@ -689,14 +723,18 @@ public class Edi3Item {
 	}
 
 	/**
-	 * If "true", this Object is empty.
+	 * {@code true} when the line carries no article, no quantity, no price, no date and no extras.
+	 * {@link Edi3#normalize} removes such a line. A quantity of 0 with an article id is not empty:
+	 * that is a cancelled or rejected line and it must be sent.
 	 */
 	public boolean isEmpty() {
 		return (Arrival == null && ArrivalEarliest == null && BasePrice == 0 && CustomerArticleId == null && Dispatch == null && DispatchEarliest == null && (Extras == null || Extras.isEmpty()) && ItemId == null && NetAmount == 0 && (Parents == null || Parents.isEmpty()) && Quantity == 0 && SupplierArticleId == null && TaxId == null && Unit == null);
 	}
 
 	/**
-	 * Normalizes this object.
+	 * Drops empty parent references and empty extras.
+	 *
+	 * @param export When {@code true}, extras whose id starts with {@link Edi3Extra#PREFIXINTERNAL} are removed.
 	 */
 	public void normalize(boolean export) {
 		if (Parents != null) {
@@ -724,7 +762,8 @@ public class Edi3Item {
 	}
 
 	/**
-	 * Clones this.
+	 * Deep copy of the line, including parents, extras and dates.
+	 * Changing the copy does not change this line.
 	 */
 	@Override
 	public Edi3Item clone() {
@@ -758,7 +797,9 @@ public class Edi3Item {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Returns the name of this bean (may contain '${...}').
+	 * One-line label for logs: the line id, the quantity, the unit, an article number and a date.
+	 *
+	 * @param customer When {@code true}, the customer's article number is preferred. Otherwise the supplier's.
 	 */
 	public String toString(boolean customer) {
 		String article = (customer ? getCustomerArticleId() : getSupplierArticleId());
@@ -779,7 +820,7 @@ public class Edi3Item {
 	}
 
 	/**
-	 * Returns the name of this bean (may contain '${...}').
+	 * Same label as {@link #toString(boolean)}, preferring the customer's article number.
 	 */
 	@Override
 	public String toString() {

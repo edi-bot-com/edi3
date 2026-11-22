@@ -3,25 +3,33 @@ package com.edi_bot.edi3.bean;
 import com.edi_bot.edi3.util.Edi3Util;
 
 /**
- * An extra data segment containing a value.
+ * An extra whose value is a measured number: a weight, a length, a lead time, a stock quantity.
  *
- * @author Copyright phitera.com, All rights reserved.
+ * <p>Money does not belong here. A price or a surcharge is an {@link Edi3ExtraAmount}, because amounts
+ * take part in the tax calculation. A value is descriptive. It is printed, and it is not added to the net.
+ * {@link #getUnit()} should be one of the {@code UNIT…} constants on {@link Edi3Item} when the quantity
+ * is one of those standard units. Create one through {@link Edi3Extras#setValue} or {@link Edi3Extras#addValue}.
+ *
+ * @author Copyright edi-bot.com, All rights reserved.
  */
 public class Edi3ExtraValue extends Edi3Extra {
 	/**
-	 * The value.
+	 * The number, in {@link #getUnit()}. Not rounded by this setter, so pass the precision you want to keep.
+	 * A weight, a length or a lead time uses this. A sum of money uses {@link Edi3ExtraAmount}.
 	 */
 	private double Value = 0;
 
 	/**
-	 * The value.
+	 * The number, in {@link #getUnit()}. Not rounded by this setter, so pass the precision you want to keep.
+	 * A weight, a length or a lead time uses this. A sum of money uses {@link Edi3ExtraAmount}.
 	 */
 	public void setValue(double value) {
 		Value = value;
 	}
 
 	/**
-	 * The value.
+	 * The number, in {@link #getUnit()}. Not rounded by this setter, so pass the precision you want to keep.
+	 * A weight, a length or a lead time uses this. A sum of money uses {@link Edi3ExtraAmount}.
 	 */
 	public double getValue() {
 		return Value;
@@ -54,7 +62,8 @@ public class Edi3ExtraValue extends Edi3Extra {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * If "true", this Object is empty.
+	 * {@code true} when the number is 0 and neither a unit nor a text is set.
+	 * A real measurement of 0 with a unit is not empty.
 	 */
 	@Override
 	public boolean isEmpty() {
@@ -62,7 +71,7 @@ public class Edi3ExtraValue extends Edi3Extra {
 	}
 
 	/**
-	 * Clones this.
+	 * Copy of this value extra, including the unit. The sort position is cleared.
 	 */
 	@Override
 	public Edi3ExtraValue clone() {
@@ -78,7 +87,7 @@ public class Edi3ExtraValue extends Edi3Extra {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Returns the name of this bean (may contain '${...}').
+	 * One-line label for logs: the extra id, the number and the unit.
 	 */
 	@Override
 	public String toString() {

@@ -16,7 +16,12 @@ import com.edi_bot.edi3.bean.Edi3Tax;
 import java.awt.Color;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
+import java.security.PrivateKey;
+import java.security.cert.X509Certificate;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.SimpleDateFormat;
@@ -34,6 +39,7 @@ import org.apache.fontbox.util.BoundingBox;
 import org.apache.pdfbox.cos.COSArray;
 import org.apache.pdfbox.cos.COSInteger;
 import org.apache.pdfbox.cos.COSName;
+import org.apache.pdfbox.io.RandomAccessRead;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDDocumentInformation;
 import org.apache.pdfbox.pdmodel.PDDocumentNameDictionary;
@@ -55,6 +61,8 @@ import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.apache.pdfbox.pdmodel.interactive.action.PDActionURI;
 import org.apache.pdfbox.pdmodel.interactive.annotation.PDAnnotationLink;
 import org.apache.pdfbox.pdmodel.interactive.annotation.PDBorderStyleDictionary;
+import org.apache.pdfbox.pdmodel.interactive.digitalsignature.PDSignature;
+import org.apache.pdfbox.pdmodel.interactive.digitalsignature.SignatureInterface;
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPageDestination;
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPageFitRectangleDestination;
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPageFitWidthDestination;
@@ -65,71 +73,93 @@ import org.apache.pdfbox.util.Matrix;
 import org.apache.xmpbox.XMPMetadata;
 import org.apache.xmpbox.schema.PDFAIdentificationSchema;
 import org.apache.xmpbox.xml.XmpSerializer;
+import org.bouncycastle.asn1.ASN1InputStream;
+import org.bouncycastle.asn1.ASN1Primitive;
+import org.bouncycastle.asn1.cms.ContentInfo;
+import org.bouncycastle.cms.CMSException;
+import org.bouncycastle.cms.CMSProcessableByteArray;
+import org.bouncycastle.cms.CMSSignedData;
+import org.bouncycastle.cms.CMSSignedDataGenerator;
+import org.bouncycastle.cms.SignerInformation;
+import org.bouncycastle.cms.SignerInformationVerifier;
+import org.bouncycastle.cms.jcajce.JcaSignerInfoGeneratorBuilder;
+import org.bouncycastle.cms.jcajce.JcaSimpleSignerInfoVerifierBuilder;
+import org.bouncycastle.operator.ContentSigner;
+import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
+import org.bouncycastle.operator.jcajce.JcaDigestCalculatorProviderBuilder;
 
 /**
- * Renders a PDF from an {@link Edi3} message. Fields that used to be fixed columns (drawing, weight, barcodes, links
- * and so on) are printed from {@link Edi3Extras}.
+ * Renders an {@link Edi3} message as a PDF/A-3 that a person can read, and stores the JSON inside that PDF.
  *
- * @author Copyright phitera.com, All rights reserved.
+ * <p>{@link #serialize(Edi3, byte[], boolean)} is the call that builds the file. Pass the sender's logo as PNG bytes,
+ * or {@code null}. Pass {@code true} for {@code embedmessage} so an ERP system can later read the JSON back with
+ * {@link #getEdi3}. The page is A4 unless you pass another media box. Labels come from {@code language.json}
+ * in the language of the message.
+ *
+ * <p>Drawing numbers, weights, barcodes and links are not columns. They are printed from {@link Edi3Extras}.
+ * Further files can be added to the same PDF using
+ * {@link #embedFile(PDDocument, byte[], String, String, Calendar, boolean)}.
+ * {@link #serializeBytes} and {@link #deserializeBytes} turn the PDFBox document into the bytes you store or send.
+ * {@link #serializeBytesAndSignature} signs those bytes with a private key. {@link #isSignature} and
+ * {@link #verifySignature} read that signature back. The certificate stays with the caller.
+ *
+ * @author Copyright edi-bot.com, All rights reserved.
  */
-public class Edi3PdfUtil {
+public class Edi3Pdf {
 	/**
-	 * The title of the bookmarks relevant for the data-format.
+	 * Bookmark root under which the PDF stores the positions of the header, the lines and the totals.
+	 * Readers that open the outline see this title, {@code Edi3}.
 	 */
 	public static final String BOOKMARKTITLE = "Edi3";
 
 	/**
-	 * The postfix of the filename containing the message JSON.
+	 * The filename of a Edi-Bot-3-JSON embedded in the PDF.
 	 */
-	public static final String POSTFIXMESSAGE = "_edi3";
-
-	/**
-	 * The postfix of the filename containing the original versions of this message.
-	 */
-	public static final String POSTFIXORIGINAL = "_original";
+	public static final String FILENAMEEDI3 = "edi3.json";
 
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Renders the message as a PDF.
+	 * Builds the PDF for this message on A4, in the language stored on the message (or English).
+	 * This is the usual call. The returned document is still open. Save it with {@link #serializeBytes} and close it.
 	 *
-	 * @param m            The message.
-	 * @param logopng      The bytes of the senders logo as PNG (null=skipped).
-	 * @param embedmessage If "true", the JSON of the message is embedded.
+	 * @param edi          The message. {@code null} returns {@code null}.
+	 * @param logopng      PNG bytes of the sender's logo, or {@code null} to leave the corner empty.
+	 * @param embedmessage When {@code true}, the JSON is attached under a name ending in {@code _edi3.json}.
 	 */
-	public static PDDocument serialize(Edi3 m, byte[] logopng, boolean embedmessage) throws Exception {
-		return serialize(m, logopng, null, null, m == null || m.getLanguage() == null ? "EN" : m.getLanguage(), null, null, embedmessage);
+	public static PDDocument serialize(Edi3 edi, byte[] logopng, boolean embedmessage) throws Exception {
+		return serialize(edi, logopng, null, null, edi == null || edi.getLanguage() == null ? "EN" : edi.getLanguage(), null, null, embedmessage);
 	}
 
 	/**
-	 * Renders the message as a PDF.
+	 * Builds the PDF for this message with an explicit page size and formatting.
+	 * The returned document is still open. The result is a PDF/A-3b: the visible pages plus the attached JSON.
 	 *
-	 * @param m              The message.
-	 * @param logopng        The bytes of the senders logo as PNG (null=skipped).
-	 * @param mediabox       The size of the page.
-	 * @param artbox         The size of the area to be filled on the page.
-	 * @param language       The language of the output (null=take it from the message).
-	 * @param calendarformat The format for the timestamps (e.g. "yyyy-MM-dd' 'HH:mm:ss"; null=according to the
-	 *                       language).
-	 * @param doubleformat   Format for decimal values sub-comma-digits (null=according to the language).
-	 * @param embedmessage   If "true", the JSON of the message is embedded.
+	 * @param edi            The message. {@code null} returns {@code null}.
+	 * @param logopng        PNG bytes of the sender's logo, or {@code null}.
+	 * @param mediabox       Page size in PDF points. {@code null} means A4.
+	 * @param artbox         Rectangle the text is laid out in. {@code null} means a margin of 15 mm, and 40 mm at the bottom.
+	 * @param language       Language of the labels: {@code EN}, {@code DE}, {@code FR} or {@code IT}. {@code null} uses the message.
+	 * @param calendarformat {@link java.text.SimpleDateFormat} pattern for the dates. {@code null} means {@code MM/dd/yyyy} in English and {@code dd.MM.yyyy} otherwise.
+	 * @param doubleformat   {@link java.text.DecimalFormat} pattern. {@code null} means two decimal places.
+	 * @param embedmessage   When {@code true}, the JSON is attached to the PDF.
 	 */
-	public static PDDocument serialize(Edi3 m, byte[] logopng, PDRectangle mediabox, PDRectangle artbox, String language, String calendarformat, String doubleformat, boolean embedmessage) throws Exception {
-		if (m == null) {
+	public static PDDocument serialize(Edi3 edi, byte[] logopng, PDRectangle mediabox, PDRectangle artbox, String language, String calendarformat, String doubleformat, boolean embedmessage) throws Exception {
+		if (edi == null) {
 			return null;
 		}
-		Edi3PdfUtil renderer = new Edi3PdfUtil(m, logopng, mediabox, artbox, language, calendarformat, doubleformat, embedmessage);
-		return renderer.serialize();
+		return (new Edi3Pdf(edi, logopng, mediabox, artbox, language, calendarformat, doubleformat, embedmessage)).serialize();
 	}
 
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Returns the byte-array from the given PDF.
+	 * Writes the PDFBox document to bytes, with encryption removed, so the bytes can be stored or mailed.
+	 * Throws when {@code pdf} is {@code null}. The caller still closes the document.
 	 */
 	public static byte[] serializeBytes(PDDocument pdf) throws Exception {
 		if (pdf == null) {
-			throw new Exception("${Edi3ErrorMissing|Edi3PdfUtil}");
+			throw new Exception("${ErrorMissing|${Edi3Pdf}}");
 		}
 		pdf.setAllSecurityToBeRemoved(true);
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -139,7 +169,43 @@ public class Edi3PdfUtil {
 	}
 
 	/**
-	 * Returns the PDF from the given byte-array.
+	 * Writes the PDFBox document to bytes and signs those bytes with {@code privatekey}.
+	 * Encryption is removed, as in {@link #serializeBytes}. The signature is invisible, so the pages and the PDF/A
+	 * markers stay as they are. Keep the certificate and pass it to {@link #verifySignature}. Throws when
+	 * {@code pdf} or {@code privatekey} is {@code null}. Accepted key algorithms are RSA, EC and DSA.
+	 * The caller still closes {@code pdf}.
+	 */
+	public static byte[] serializeBytesAndSignature(PDDocument pdf, PrivateKey privatekey) throws Exception {
+		if (pdf == null) {
+			throw new Exception("${ErrorMissing|${Edi3Pdf}}");
+		}
+		if (privatekey == null) {
+			return serializeBytes(pdf);
+		}
+
+		String algorithm = signatureAlgorithm(privatekey);
+		// A signature is an incremental update, which needs a document loaded from bytes. Sign that copy.
+		byte[] unsigned = serializeBytes(pdf);
+		PDDocument tosign = PDDocument.load(unsigned);
+		try {
+			PDSignature signature = new PDSignature();
+			signature.setFilter(PDSignature.FILTER_ADOBE_PPKLITE);
+			signature.setSubFilter(PDSignature.SUBFILTER_ADBE_PKCS7_DETACHED);
+			signature.setSignDate(Calendar.getInstance());
+			tosign.addSignature(signature, new PdfPrivateKeySigner(privatekey, algorithm));
+			ByteArrayOutputStream out = new ByteArrayOutputStream();
+			tosign.saveIncremental(out);
+			out.close();
+			return out.toByteArray();
+		} finally {
+			tosign.close();
+		}
+	}
+
+	/**
+	 * Opens PDF bytes as a PDFBox document. Returns {@code null} when {@code bytes} is {@code null}.
+	 * Use this before {@link #getEdi3} when the PDF arrived as a file.
+	 * A signed file opens here as well. Pass that document to {@link #isSignature} and {@link #verifySignature}.
 	 */
 	public static PDDocument deserializeBytes(byte[] bytes) throws Exception {
 		if (bytes == null) {
@@ -148,46 +214,263 @@ public class Edi3PdfUtil {
 		return PDDocument.load(bytes);
 	}
 
+	/**
+	 * {@code true} when {@code pdf} contains a digital signature.
+	 * An unsigned document returns {@code false}. Throws when {@code pdf} is {@code null}.
+	 */
+	public static boolean isSignature(PDDocument pdf) throws Exception {
+		if (pdf == null) {
+			throw new Exception("${ErrorMissing|${Edi3Pdf}}");
+		}
+		List<PDSignature> signatures = pdf.getSignatureDictionaries();
+		if (signatures == null || signatures.isEmpty()) {
+			return false;
+		}
+		int i = -1;
+		while (++i < signatures.size()) {
+			if (hasSignatureBytes(signatures.get(i))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * {@code true} when every signature on {@code pdf} was made with the private key of {@code publickey}
+	 * and the signed bytes are unchanged.
+	 * Returns {@code false} for an unsigned document, a different key, or a file whose signed bytes changed.
+	 * {@code pdf} must be the document opened from those signed bytes, for example with {@link #deserializeBytes}.
+	 * Throws when {@code pdf} or {@code publickey} is {@code null}.
+	 */
+	public static boolean verifySignature(PDDocument pdf, X509Certificate publickey) throws Exception {
+		if (pdf == null) {
+			throw new Exception("${ErrorMissing|${Edi3Pdf}}");
+		}
+		if (publickey == null) {
+			throw new Exception("${ErrorMissing|${Edi3PublicKey}}");
+		}
+		List<PDSignature> signatures = pdf.getSignatureDictionaries();
+		if (signatures == null || signatures.isEmpty()) {
+			return false;
+		}
+		byte[] file = loadedBytes(pdf);
+		SignerInformationVerifier verifier = new JcaSimpleSignerInfoVerifierBuilder().build(publickey);
+		boolean found = false;
+		int i = -1;
+		while (++i < signatures.size()) {
+			PDSignature signature = signatures.get(i);
+			if (!hasSignatureBytes(signature)) {
+				continue;
+			}
+			found = true;
+			if (!verifySignature(signature, file, verifier)) {
+				return false;
+			}
+		}
+		return found;
+	}
+
+	/**
+	 * CMS signer identifier written into the signature. Signing receives only a private key.
+	 * {@link #verifySignature} brings the certificate. This identifier is a fixed placeholder.
+	 */
+	private static final byte[] SIGNER_IDENTIFIER = new byte[]{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+
+	/**
+	 * JCA signature name for this private key. RSA, EC and DSA are signed with SHA-256.
+	 */
+	private static String signatureAlgorithm(PrivateKey privatekey) throws Exception {
+		String algorithm = privatekey.getAlgorithm();
+		if (algorithm == null) {
+			throw new Exception("${ErrorMissing|${Edi3PrivateKey}}");
+		}
+		if ("RSA".equalsIgnoreCase(algorithm)) {
+			return "SHA256withRSA";
+		}
+		if ("EC".equalsIgnoreCase(algorithm) || "ECDSA".equalsIgnoreCase(algorithm)) {
+			return "SHA256withECDSA";
+		}
+		if ("DSA".equalsIgnoreCase(algorithm)) {
+			return "SHA256withDSA";
+		}
+		throw new Exception("${ErrorNotFound|" + algorithm + "}");
+	}
+
+	/**
+	 * {@code true} when the signature dictionary holds signature bytes.
+	 */
+	private static boolean hasSignatureBytes(PDSignature signature) {
+		if (signature == null) {
+			return false;
+		}
+		byte[] contents = signature.getContents();
+		if (contents == null || contents.length == 0) {
+			return false;
+		}
+		int i = -1;
+		while (++i < contents.length) {
+			if (contents[i] != 0) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * {@code true} when this PKCS#7 signature covers {@code file} and {@code verifier} accepts it.
+	 * A signature that cannot be parsed fails the check.
+	 */
+	private static boolean verifySignature(PDSignature signature, byte[] file, SignerInformationVerifier verifier) {
+		ASN1InputStream asn1 = null;
+		try {
+			byte[] signed = signature.getSignedContent(file);
+			byte[] contents = signature.getContents(file);
+			if (signed == null || signed.length == 0 || contents == null || contents.length == 0) {
+				return false;
+			}
+			// The reserved /Contents slot is padded with zeros. Read one CMS object and leave the padding.
+			asn1 = new ASN1InputStream(new ByteArrayInputStream(contents));
+			ASN1Primitive object = asn1.readObject();
+			if (object == null) {
+				return false;
+			}
+			ContentInfo info = ContentInfo.getInstance(object);
+			if (info == null) {
+				return false;
+			}
+			CMSSignedData cms = new CMSSignedData(new CMSProcessableByteArray(signed), info);
+			Iterator<SignerInformation> signers = cms.getSignerInfos().getSigners().iterator();
+			if (!signers.hasNext()) {
+				return false;
+			}
+			while (signers.hasNext()) {
+				if (!signers.next().verify(verifier)) {
+					return false;
+				}
+			}
+			return true;
+		} catch (CMSException e) {
+			return false;
+		} catch (IOException e) {
+			return false;
+		} catch (IllegalArgumentException e) {
+			return false;
+		} finally {
+			if (asn1 != null) {
+				try {
+					asn1.close();
+				} catch (IOException e) {
+					// The check has already finished. Closing the parser cannot change the result.
+				}
+			}
+		}
+	}
+
+	/**
+	 * The bytes {@code pdf} was opened from. The signature byte range is an offset into that file.
+	 * PDFBox keeps the file in a private field, so the check reads it back and restores the read position.
+	 */
+	private static byte[] loadedBytes(PDDocument pdf) throws Exception {
+		Field field = PDDocument.class.getDeclaredField("pdfSource");
+		field.setAccessible(true);
+		RandomAccessRead source = (RandomAccessRead) field.get(pdf);
+		if (source == null || source.isClosed()) {
+			throw new Exception("${ErrorMissing|${Edi3Pdf}}");
+		}
+		long position = source.getPosition();
+		try {
+			long length = source.length();
+			if (length <= 0 || length > Integer.MAX_VALUE) {
+				throw new Exception("${ErrorMissing|${Edi3Pdf}}");
+			}
+			byte[] bytes = new byte[(int) length];
+			source.seek(0);
+			int offset = 0;
+			while (offset < bytes.length) {
+				int read = source.read(bytes, offset, bytes.length - offset);
+				if (read < 0) {
+					throw new Exception("${ErrorMissing|${Edi3Pdf}}");
+				}
+				offset += read;
+			}
+			return bytes;
+		} finally {
+			source.seek(position);
+		}
+	}
+
+	/**
+	 * Builds the PKCS#7 detached signature PDFBox writes into the reserved signature slot.
+	 */
+	private static final class PdfPrivateKeySigner implements SignatureInterface {
+		private final PrivateKey Key;
+		private final String Algorithm;
+
+		private PdfPrivateKeySigner(PrivateKey key, String algorithm) {
+			Key = key;
+			Algorithm = algorithm;
+		}
+
+		@Override
+		public byte[] sign(InputStream content) throws IOException {
+			try {
+				byte[] bytes = Edi3Util.toBytes(content);
+				ContentSigner signer = new JcaContentSignerBuilder(Algorithm).build(Key);
+				CMSSignedDataGenerator generator = new CMSSignedDataGenerator();
+				generator.setDefiniteLengthEncoding(true);
+				generator.addSignerInfoGenerator(new JcaSignerInfoGeneratorBuilder(new JcaDigestCalculatorProviderBuilder().build()).build(signer, SIGNER_IDENTIFIER));
+				CMSSignedData signed = generator.generate(new CMSProcessableByteArray(bytes), false);
+				return signed.getEncoded("DER");
+			} catch (IOException e) {
+				throw e;
+			} catch (Exception e) {
+				throw new IOException(e);
+			}
+		}
+	}
+
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Constructor.
+	 * Prepares a renderer for A4 that embeds the JSON.
+	 * Call {@link #serialize()} to build the pages. Prefer the static {@link #serialize(Edi3, byte[], boolean)}
+	 * unless you need to draw into the same document afterwards.
 	 *
-	 * @param m       The message.
-	 * @param logopng The bytes of the senders logo as PNG (null=skipped).
+	 * @param edi     The message.
+	 * @param logopng PNG bytes of the sender's logo, or {@code null}.
 	 */
-	public Edi3PdfUtil(Edi3 m, byte[] logopng) {
-		this(m, logopng, null, null, null, null, null, true);
+	public Edi3Pdf(Edi3 edi, byte[] logopng) {
+		this(edi, logopng, null, null, null, null, null, true);
 	}
 
 	/**
-	 * Constructor.
+	 * Prepares a renderer for A4 that embeds the JSON, with an explicit language and number format.
 	 *
-	 * @param m              The message.
-	 * @param logopng        The bytes of the senders logo as PNG (null=skipped).
-	 * @param language       The language of the output (null=take it from the message).
-	 * @param calendarformat The format for the timestamps.
-	 * @param doubleformat   Format for decimal values.
+	 * @param edi            The message.
+	 * @param logopng        PNG bytes of the sender's logo, or {@code null}.
+	 * @param language       {@code EN}, {@code DE}, {@code FR} or {@code IT}. {@code null} uses the message, then English.
+	 * @param calendarformat Date pattern, or {@code null} for the language default.
+	 * @param doubleformat   Decimal pattern, or {@code null} for two places.
 	 */
-	public Edi3PdfUtil(Edi3 m, byte[] logopng, String language, String calendarformat, String doubleformat) {
-		this(m, logopng, null, null, language, calendarformat, doubleformat, true);
+	public Edi3Pdf(Edi3 edi, byte[] logopng, String language, String calendarformat, String doubleformat) {
+		this(edi, logopng, null, null, language, calendarformat, doubleformat, true);
 	}
 
 	/**
-	 * Constructor.
+	 * Prepares a renderer with a page size of your own.
 	 *
-	 * @param m              The message.
-	 * @param logopng        The bytes of the senders logo as PNG (null=skipped).
-	 * @param mediabox       The size of the page.
-	 * @param artbox         The size of the area to be filled on the page.
-	 * @param language       The language of the output (null=take it from the message).
-	 * @param calendarformat The format for the timestamps.
-	 * @param doubleformat   Format for decimal values.
-	 * @param embedmessage   If "true", the JSON of the message is embedded.
+	 * @param edi            The message.
+	 * @param logopng        PNG bytes of the sender's logo, or {@code null}.
+	 * @param mediabox       Page size in PDF points. {@code null} means A4.
+	 * @param artbox         Area the text is laid out in. {@code null} means the standard margins.
+	 * @param language       Label language. {@code null} uses the message, then English.
+	 * @param calendarformat Date pattern, or {@code null} for the language default.
+	 * @param doubleformat   Decimal pattern, or {@code null} for two places.
+	 * @param embedmessage   When {@code true}, {@link #serialize()} attaches the JSON.
 	 */
-	public Edi3PdfUtil(Edi3 m, byte[] logopng, PDRectangle mediabox, PDRectangle artbox, String language, String calendarformat, String doubleformat, boolean embedmessage) {
-		M = m;
-		LogoPng = logopng;
+	public Edi3Pdf(Edi3 edi, byte[] logopng, PDRectangle mediabox, PDRectangle artbox, String language, String calendarformat, String doubleformat, boolean embedmessage) {
+		M = edi;
+		LogoPng = (logopng != null && logopng.length < 1024 * 1024 ? logopng : null);
 		MediaBox = (mediabox == null ? new PDRectangle(toPt(210), toPt(297)) : mediabox);
 		ArtBox = (artbox == null ? new PDRectangle(new BoundingBox(toPt(15), toPt(15), MediaBox.getWidth() - toPt(15), MediaBox.getHeight() - toPt(40))) : artbox);
 		Language = language;
@@ -339,7 +622,10 @@ public class Edi3PdfUtil {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Generates a PDF for the message.
+	 * Builds the pages for the message this renderer was constructed with, and returns the open document.
+	 * The document is a PDF/A-3b. The title is the message type, the message id and the send date.
+	 * When embedding was requested, the JSON is attached. The logo is drawn on every page.
+	 * Returns {@code null} when no message was given. The caller saves and closes the document.
 	 */
 	public PDDocument serialize() throws Exception {
 		if (M == null) {
@@ -405,7 +691,7 @@ public class Edi3PdfUtil {
 			Bookmarks.put("End", new PdfPos(pos.getP(), pos.getY()));
 
 			if (EmbedMessage) {
-				embedMessageJson(Pdf, M);
+				embedEdi3(Pdf, M);
 			}
 
 			List<String> b = new ArrayList<>();
@@ -455,7 +741,8 @@ public class Edi3PdfUtil {
 	}
 
 	/**
-	 * Prints the Logo.
+	 * Draws the sender's logo in the top right of page {@code p}, when a PNG was supplied.
+	 * {@link #serialize()} calls this once per page. Page numbers start at 1. A missing logo is ignored.
 	 */
 	public void endPdfLogo(int p) throws Exception {
 		if (getImage("logo.png") != null) {
@@ -470,7 +757,8 @@ public class Edi3PdfUtil {
 	}
 
 	/**
-	 * Prints the Footer.
+	 * Draws {@code footer} along the bottom of page {@code p}.
+	 * {@link #serialize()} passes the document title. Page numbers start at 1.
 	 */
 	public void endPdfFooterPage(int p, String footer) throws Exception {
 		PDPage page = getPage(p);
@@ -535,8 +823,8 @@ public class Edi3PdfUtil {
 		}
 		wbank = wrapString(toW(6), FONTSU, false, s);
 		s = null;
-		if (sender != null && sender.getTaxPayerKey() != null) {
-			s = (s == null ? "" : s + " / ") + translate("Edi3PartyTaxPayerKeyShort") + " " + sender.getTaxPayerKey();
+		if (sender != null && sender.getTaxPayerId() != null) {
+			s = (s == null ? "" : s + " / ") + translate("Edi3PartyTaxPayerIdShort") + " " + sender.getTaxPayerId();
 		}
 		if (M.getLanguage() != null) {
 			String language = translate(Edi3Util.OPTIONLANGUAGE + M.getLanguage());
@@ -622,8 +910,8 @@ public class Edi3PdfUtil {
 			}
 			pos = printString(pos.getP(), pos.getY(), toX(0), toW(5), LEFT, FONTMN, countryLabel(receiver.getCountry()), receiverpath + "Country");
 			pos.addY(-FONTMN.getLineHeight() * 0.5f);
-			if (receiver.getTaxPayerKey() != null) {
-				pos = printString(pos.getP(), pos.getY(), toX(0), toW(5) - toPt(10), LEFT, FONTSU, translate("Edi3PartyTaxPayerKeyShort") + " " + receiver.getTaxPayerKey(), receiverpath + "TaxPayerKey");
+			if (receiver.getTaxPayerId() != null) {
+				pos = printString(pos.getP(), pos.getY(), toX(0), toW(5) - toPt(10), LEFT, FONTSU, translate("Edi3PartyTaxPayerIdShort") + " " + receiver.getTaxPayerId(), receiverpath + "TaxPayerId");
 			}
 			if (receiver.getBankIban() != null) {
 				pos = printString(pos.getP(), pos.getY(), toX(0), toW(5) - toPt(10), LEFT, FONTSU, translate("Edi3PartyBankIbanShort") + " " + receiver.getBankIban() + (receiver.getBankBic() == null ? "" : " / " + translate("Edi3PartyBankBicShort") + " " + receiver.getBankBic()), receiverpath + "BankIban", receiverpath + "BankBic");
@@ -744,7 +1032,7 @@ public class Edi3PdfUtil {
 	 */
 	protected PdfPos printContact(int p, float y, Edi3Party party, String title, String path) throws Exception {
 		PdfPos pos = new PdfPos(p, y);
-		if (party == null || (party.getFamilyName() == null && party.getGivenName() == null && party.getEmployeeId() == null && party.getPhone() == null && party.getEmail() == null)) {
+		if (party == null || (party.getFamilyName() == null && party.getGivenName() == null && party.getEmployeeId() == null && party.getEmail() == null)) {
 			return pos;
 		}
 		printStringFix(pos.getP(), pos.getY(), toX(0), toW(2), LEFT, FONTMU, title);
@@ -757,9 +1045,6 @@ public class Edi3PdfUtil {
 			if (party.getEmployeeId() != null) {
 				s = party.getEmployeeId() + (s == null ? "" : " / " + s);
 			}
-		}
-		if (party.getPhone() != null) {
-			s = (s == null ? "" : s + " / ") + party.getPhone();
 		}
 		if (party.getEmail() != null) {
 			s = (s == null ? "" : s + " / ") + party.getEmail();
@@ -1247,7 +1532,7 @@ public class Edi3PdfUtil {
 
 	/**
 	 * Prints every feature of the given list, in {@link Edi3Extra#getSort()} order. A feature whose id starts with
-	 * {@link Edi3Extra#EXTRAINTERNAL} is skipped. Each feature is drawn by the method of its type.
+	 * {@link Edi3Extra#PREFIXINTERNAL} is skipped. Each feature is drawn by the method of its type.
 	 *
 	 * @param p        The page, where the output starts.
 	 * @param y        The vertical position on this page, where the output starts.
@@ -1481,7 +1766,7 @@ public class Edi3PdfUtil {
 		int i = -1;
 		while (++i < features.size()) {
 			Edi3Extra feature = features.get(i);
-			if (feature == null || feature.isEmpty() || feature.getExtra() == null || feature.getExtra().startsWith(Edi3Extra.EXTRAINTERNAL)) {
+			if (feature == null || feature.isEmpty() || feature.getExtra() == null || feature.getExtra().startsWith(Edi3Extra.PREFIXINTERNAL)) {
 				continue;
 			}
 			boolean ignore = false;
@@ -1666,8 +1951,8 @@ public class Edi3PdfUtil {
 			s = (s == null ? "" : s + " ") + "(" + party.getPartyId() + ")";
 		}
 		pos = printString(pos.getP(), pos.getY(), toX(2), toW(8), LEFT, FONTMN, s, path, path + "PartyId", path + "Name", path + "Street", path + "PostalCode", path + "City", path + "Region", path + "Country");
-		if (party.getTaxPayerKey() != null) {
-			pos = printString(pos.getP(), pos.getY(), toX(2), toW(8), LEFT, FONTSU, translate("Edi3PartyTaxPayerKeyShort") + " " + party.getTaxPayerKey(), path + "TaxPayerKey");
+		if (party.getTaxPayerId() != null) {
+			pos = printString(pos.getP(), pos.getY(), toX(2), toW(8), LEFT, FONTSU, translate("Edi3PartyTaxPayerIdShort") + " " + party.getTaxPayerId(), path + "TaxPayerId");
 		}
 		pos = printGeo(pos.getP(), pos.getY(), party, path);
 		pos = printContact(pos.getP(), pos.getY(), party, "", path);
@@ -1816,7 +2101,7 @@ public class Edi3PdfUtil {
 	}
 
 	/**
-	 * Returns the translation for the given language-key in the requested language. {@code ${key}} is resolved once.
+	 * Returns the translation for the given language-key in the requested language. <code>${key}</code> is resolved once.
 	 */
 	protected String translate(String key) throws Exception {
 		if (key == null) {
@@ -1893,14 +2178,15 @@ public class Edi3PdfUtil {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Calculation of pt from the given mm.
+	 * Converts millimetres to PDF points. 25.4 mm is 72 points, so A4 is about 595 by 842 points.
+	 * Page sizes passed to the constructor are in points. Use this when you think in millimetres.
 	 */
 	public static float toPt(double mm) {
 		return ((float) mm) * 72.0f / 25.4f;
 	}
 
 	/**
-	 * Calculation of mm from the given pt.
+	 * Converts PDF points to millimetres. The reverse of {@link #toPt}.
 	 */
 	public static float toMm(double pt) {
 		return ((float) pt) * 25.4f / 72.0f;
@@ -1943,7 +2229,9 @@ public class Edi3PdfUtil {
 	protected final Map<Integer, PDPageContentStream> CurrentContentStreams = new LinkedHashMap<>();
 
 	/**
-	 * Returns the ContentStream of the specified page number.
+	 * The open content stream of page {@code p}, creating the page and the stream when they do not exist yet.
+	 * Page numbers start at 1. Use this only when you draw into a document this renderer is building.
+	 * Close every stream with {@link #closeContentStreams()} before you save.
 	 */
 	public PDPageContentStream getContentStream(int p) throws Exception {
 		PDPageContentStream cs = CurrentContentStreams.get(p);
@@ -1963,7 +2251,8 @@ public class Edi3PdfUtil {
 	}
 
 	/**
-	 * Returns the ContentStream of the specified page number.
+	 * Closes every content stream opened by {@link #getContentStream}.
+	 * Call this before saving. Streams that fail to close are ignored.
 	 */
 	public void closeContentStreams() {
 		for (Integer p : CurrentContentStreams.keySet()) {
@@ -2445,7 +2734,7 @@ public class Edi3PdfUtil {
 			subtitle = null;
 		}
 		if (title == null) {
-			throw new Exception("${ErrorMissing|title}");
+			throw new Exception("${ErrorMissing}");
 		}
 
 		if (pdf.getDocumentCatalog().getDocumentOutline() == null) {
@@ -2484,7 +2773,7 @@ public class Edi3PdfUtil {
 			throw new Exception("${ErrorMissing|title}");
 		}
 		if (subtitle == null) {
-			throw new Exception("${ErrorMissing|subtitle}");
+			throw new Exception("${ErrorMissing}");
 		}
 
 		if (pdf.getDocumentCatalog().getDocumentOutline() == null) {
@@ -2553,128 +2842,40 @@ public class Edi3PdfUtil {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Embeds the given message as data-format2 into the given PDF.
+	 * Attaches the message JSON to the PDF, replacing a previous {@code _edi3.json} attachment.
+	 * The file name is the message id plus {@link #FILENAMEEDI3} plus {@code .json}.
+	 * Does nothing when the PDF or the message is {@code null}. {@link #serialize()} calls this when embedding is on.
 	 *
-	 * @param pdf     The PDF.
-	 * @param message The message to embed.
+	 * @param pdf The PDF that should carry the data.
+	 * @param edi The message. Written with {@link Edi3Util#serializeJson}.
 	 */
-	public static void embedMessageJson(PDDocument pdf, Edi3 message) throws Exception {
-		if (pdf == null || message == null) {
+	public static void embedEdi3(PDDocument pdf, Edi3 edi) throws Exception {
+		if (pdf == null || edi == null) {
 			return;
 		}
-		removeFiles(pdf, null, POSTFIXMESSAGE + ".json");
-		embedFile(pdf, Edi3Util.serializeJson(message).getBytes(StandardCharsets.UTF_8), toFilename(message.getMessageId()) + POSTFIXMESSAGE + ".json", "application/json", null, true);
+		removeFile(pdf, FILENAMEEDI3);
+		embedFile(pdf, Edi3Util.serializeJson(edi).getBytes(StandardCharsets.UTF_8), FILENAMEEDI3, "application/json", null, true);
 	}
 
 	/**
-	 * Retrieves the message in data-format2 from the given PDF.
+	 * Reads the Edi-Bot-3-message back out of a PDF. The attachment whose name ends with {@code _edi3.json} wins.
+	 * When there is none, the last {@code .json} attachment is tried. Returns {@code null} when the PDF is missing
+	 * or no JSON attachment can be read as a Edi-Bot-3-message.
 	 */
-	public static Edi3 retrieveMessageJson(PDDocument pdf) throws Exception {
+	public static Edi3 getEdi3(PDDocument pdf) throws Exception {
 		if (pdf == null) {
 			return null;
 		}
-		List<String> filenames = getFilenames(pdf);
-		int i = filenames.size();
-		while (--i >= 0) { // Take the last if there are multiple
-			if (filenames.get(i).toLowerCase().endsWith(POSTFIXMESSAGE.toLowerCase() + ".json")) {
-				return Edi3Util.deserializeJson(new String(retrieveFile(pdf, filenames.get(i)), StandardCharsets.UTF_8));
-			}
-		}
-		i = filenames.size();
-		while (--i >= 0) { // Take the last if there are multiple
-			if (filenames.get(i).toLowerCase().endsWith(".json")) {
-				return Edi3Util.deserializeJson(new String(retrieveFile(pdf, filenames.get(i)), StandardCharsets.UTF_8));
-			}
-		}
-		return null;
+		return Edi3Util.deserializeJson(new String(getFile(pdf, FILENAMEEDI3), StandardCharsets.UTF_8));
 	}
 
 	/**
-	 * Embeds the given original data-formats into the given PDF.
-	 *
-	 * @param pdf       The PDF.
-	 * @param originals The original messages to embed.
-	 */
-	public static void embedOriginals(PDDocument pdf, Map<String, byte[]> originals) throws Exception {
-		if (pdf == null || originals == null || originals.isEmpty()) {
-			return;
-		}
-		List<String> filenames = new ArrayList<>(originals.keySet());
-		filenames.sort(Comparator.naturalOrder());
-		int i = -1;
-		while (++i < filenames.size()) {
-			String filename = toFilename(filenames.get(i));
-			if (filename != null) {
-				int p = filename.lastIndexOf('.');
-				String extension = (p < 0 ? "" : filename.substring(p));
-				filename = filename.substring(0, filename.length() - extension.length());
-				if (!filename.toLowerCase().endsWith(POSTFIXORIGINAL.toLowerCase())) {
-					filename = filename + POSTFIXORIGINAL;
-				}
-				embedFile(pdf, originals.get(filenames.get(i)), filename + extension, null, null, true);
-			}
-		}
-	}
-
-	/**
-	 * Retrieves the original data-formats from the given PDF.
+	 * Reads every embedded file that is neither the message JSON nor an original.
+	 * Returns {@code null} when there is no such file. The map key is the file name stored in the PDF.
 	 *
 	 * @param pdf The PDF.
 	 */
-	public static Map<String, byte[]> retrieveOriginals(PDDocument pdf) throws Exception {
-		if (pdf == null) {
-			return null;
-		}
-		Map<String, byte[]> originals = new LinkedHashMap<>();
-		List<String> filenames = getFilenames(pdf);
-		int i = filenames.size();
-		while (--i >= 0) {
-			int p = filenames.get(i).lastIndexOf('.');
-			String filename = filenames.get(i).substring(0, p < 0 ? filenames.get(i).length() : p);
-			String extension = (p < 0 ? "" : filenames.get(i).substring(p));
-			if (filename.toLowerCase().endsWith(POSTFIXORIGINAL.toLowerCase())) {
-				originals.put(filename.substring(0, filename.length() - POSTFIXORIGINAL.length()) + extension, retrieveFile(pdf, filenames.get(i)));
-			}
-		}
-		if (!originals.isEmpty()) {
-			return originals;
-		}
-		return null;
-	}
-
-	/**
-	 * Embeds the attached files into the given PDF.
-	 *
-	 * @param pdf         The PDF.
-	 * @param attachments The original messages to embed.
-	 */
-	public static void embedAttachments(PDDocument pdf, Map<String, byte[]> attachments) throws Exception {
-		if (pdf == null || attachments == null || attachments.isEmpty()) {
-			return;
-		}
-		List<String> filenames = new ArrayList<>(attachments.keySet());
-		filenames.sort(Comparator.naturalOrder());
-		int i = -1;
-		while (++i < filenames.size()) {
-			String filename = toFilename(filenames.get(i));
-			if (filename != null) {
-				int p = filename.lastIndexOf('.');
-				String extension = (p < 0 ? "" : filename.substring(p));
-				filename = filename.substring(0, filename.length() - extension.length());
-				if (filename.toLowerCase().endsWith(POSTFIXMESSAGE)) {
-					filename = filename + "_"; // Don't use forbidden filenames
-				}
-				embedFile(pdf, attachments.get(filenames.get(i)), filename + extension, null, null, true);
-			}
-		}
-	}
-
-	/**
-	 * Retrieves the attached files from the given PDF.
-	 *
-	 * @param pdf The PDF.
-	 */
-	public static Map<String, byte[]> retrieveAttachments(PDDocument pdf) throws Exception {
+	public static Map<String, byte[]> getAttachments(PDDocument pdf) throws Exception {
 		if (pdf == null) {
 			return null;
 		}
@@ -2684,8 +2885,8 @@ public class Edi3PdfUtil {
 		while (--i >= 0) {
 			int p = filenames.get(i).lastIndexOf('.');
 			String filename = filenames.get(i).substring(0, p < 0 ? filenames.get(i).length() : p);
-			if (!filename.toLowerCase().endsWith(POSTFIXMESSAGE.toLowerCase()) && !filename.toLowerCase().endsWith(POSTFIXORIGINAL.toLowerCase())) {
-				attachments.put(filenames.get(i), retrieveFile(pdf, filenames.get(i)));
+			if (!FILENAMEEDI3.equalsIgnoreCase(filename)) {
+				attachments.put(filenames.get(i), getFile(pdf, filenames.get(i)));
 			}
 		}
 		if (!attachments.isEmpty()) {
@@ -2695,16 +2896,16 @@ public class Edi3PdfUtil {
 	}
 
 	/**
-	 * Embeds a file into the given PDF.
+	 * Attaches one file to the PDF and registers it as an associated file, which PDF/A-3 requires.
+	 * Does nothing when the PDF, the bytes or the file name is missing.
 	 *
 	 * @param pdf         The PDF.
-	 * @param bytes       The bytes of the file.
-	 * @param filename    The filename of the file.
-	 * @param mime        The MIME-type of the file (null=derive from file-extension (only .dat, .json and .xml
-	 *                    recognized).
-	 * @param created     The time of thecreation of the file (null=now).
-	 * @param alternative This should be true, if the added file an an alternative representation of the PDF. If it is
-	 *                    false, the file is treated as supplement.
+	 * @param bytes       The file contents.
+	 * @param filename    The name inside the PDF. Characters a file name cannot contain are removed.
+	 * @param mime        The media type. {@code null} uses the extension: JSON, XML, plain text, or {@code application/octet-stream}.
+	 * @param created     When the file was created. {@code null} means now.
+	 * @param alternative {@code true} when the file is another representation of the same document, which is the case
+	 *                    for the JSON and for originals. {@code false} marks a supplement.
 	 */
 	public static void embedFile(PDDocument pdf, byte[] bytes, String filename, String mime, Calendar created, boolean alternative) throws Exception {
 		if (pdf == null || bytes == null || bytes.length == 0 || filename == null) {
@@ -2780,7 +2981,8 @@ public class Edi3PdfUtil {
 	}
 
 	/**
-	 * Returns the names of the embedded files with the given prefix in the given PDF.
+	 * The names of every file embedded in the PDF, in alphabetical order.
+	 * An empty list means there are none. A {@code null} PDF also returns an empty list.
 	 *
 	 * @param pdf The PDF.
 	 */
@@ -2832,9 +3034,10 @@ public class Edi3PdfUtil {
 	}
 
 	/**
-	 * Returns the byte-array of an embedded file in the given PDF with the given filename.
+	 * The bytes of one embedded file. {@code filename} may be the name in the name tree or the name stored on the file.
+	 * Returns {@code null} when the PDF, the name or the file is missing.
 	 */
-	public static byte[] retrieveFile(PDDocument pdf, String filename) throws Exception {
+	public static byte[] getFile(PDDocument pdf, String filename) throws Exception {
 		if (pdf == null || filename == null) {
 			return null;
 		}
@@ -2878,41 +3081,22 @@ public class Edi3PdfUtil {
 	}
 
 	/**
-	 * Removes an embedded file from the given PDF.
+	 * Removes every embedded file.
 	 */
-	public static void removeFiles(PDDocument pdf, String namestart, String nameend) throws Exception {
+	public static void removeAllFiles(PDDocument pdf, String namestart, String nameend) throws Exception {
 		if (pdf == null) {
-			throw new Exception("${ErrorMissing|pdf}");
+			throw new Exception("${ErrorMissing|${Edi3Pdf}}");
 		}
-		namestart = Edi3Util.toNull(namestart, 0);
-		if (namestart != null) {
-			namestart = namestart.toLowerCase();
-		}
-		nameend = Edi3Util.toNull(nameend, 0);
-		if (nameend != null) {
-			nameend = nameend.toLowerCase();
-		}
-		if (namestart == null && nameend == null) {
-			PDDocumentNameDictionary dnd = new PDDocumentNameDictionary(pdf.getDocumentCatalog());
-			dnd.setEmbeddedFiles(new PDEmbeddedFilesNameTreeNode());
-			pdf.getDocumentCatalog().setNames(dnd);
-		}
-		List<String> filenames = getFilenames(pdf);
-		if (filenames != null) {
-			int i = -1;
-			while (++i < filenames.size()) {
-				if ((namestart == null || filenames.get(i).toLowerCase().startsWith(namestart)) && (nameend == null || filenames.get(i).toLowerCase().endsWith(nameend))) {
-					removeFile(pdf, filenames.get(i));
-				}
-			}
-		}
+		PDDocumentNameDictionary dnd = new PDDocumentNameDictionary(pdf.getDocumentCatalog());
+		dnd.setEmbeddedFiles(new PDEmbeddedFilesNameTreeNode());
+		pdf.getDocumentCatalog().setNames(dnd);
 	}
 
 	/**
-	 * Remove a file from the given PDF.
+	 * Removes one embedded file. Does nothing when the PDF or the name is missing.
 	 *
 	 * @param pdf      The PDF.
-	 * @param filename The filename of the file.
+	 * @param filename The name passed to {@link #embedFile}.
 	 */
 	public static void removeFile(PDDocument pdf, String filename) throws Exception {
 		if (pdf == null || filename == null) {
@@ -2958,15 +3142,20 @@ public class Edi3PdfUtil {
 
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
+	/**
+	 * A place on the PDF: a page number and the vertical position on that page.
+	 * Page numbers start at 1. {@code y} is in PDF points and grows upwards, so a smaller {@code y} is lower on the page.
+	 * The renderer returns this from a drawing call so the next block can start underneath.
+	 */
 	public static class PdfPos {
 		/**
-		 * Constructor.
+		 * A position at page 0 and y 0. Set the page and the y before using it.
 		 */
 		public PdfPos() {
 		}
 
 		/**
-		 * Constructor.
+		 * A position on page {@code p} at {@code y} points from the bottom.
 		 */
 		public PdfPos(int p, float y) {
 			P = p;
@@ -2974,7 +3163,7 @@ public class Edi3PdfUtil {
 		}
 
 		/**
-		 * Constructor taking the maximum position from the list.
+		 * The position among {@code other} that is furthest along: a later page wins, and on the same page the lower y wins.
 		 */
 		public PdfPos(PdfPos... other) {
 			max(other);
@@ -2983,26 +3172,26 @@ public class Edi3PdfUtil {
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 		/**
-		 * The page number (1..n).
+		 * The page number. The first page is 1.
 		 */
 		protected int P = 0;
 
 		/**
-		 * The page number (1..n).
+		 * The page number. The first page is 1.
 		 */
 		public void setP(int value) {
 			P = value;
 		}
 
 		/**
-		 * The page number (1..n).
+		 * The page number. The first page is 1.
 		 */
 		public int getP() {
 			return P;
 		}
 
 		/**
-		 * Add the given value to the page number.
+		 * Moves this position by {@code value} pages. A positive value goes forward.
 		 */
 		public void addP(int value) {
 			P += value;
@@ -3011,26 +3200,26 @@ public class Edi3PdfUtil {
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 		/**
-		 * The Y-coordinate in pt.
+		 * Distance from the bottom of the page, in PDF points.
 		 */
 		protected float Y = 0;
 
 		/**
-		 * The Y-coordinate in pt.
+		 * Distance from the bottom of the page, in PDF points.
 		 */
 		public void setY(float value) {
 			Y = value;
 		}
 
 		/**
-		 * The Y-coordinate in pt.
+		 * Distance from the bottom of the page, in PDF points.
 		 */
 		public float getY() {
 			return Y;
 		}
 
 		/**
-		 * Adds the given value in pt to the Y-coordinate.
+		 * Moves this position up by {@code value} points. A negative value moves it down.
 		 */
 		public void addY(float value) {
 			Y += value;
@@ -3039,7 +3228,8 @@ public class Edi3PdfUtil {
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 		/**
-		 * Applies the maximun position compared to this position.
+		 * Moves this position forward to the furthest of {@code other}: a later page, or a lower y on the same page.
+		 * Returns this position, so calls can be chained. {@code null} entries are ignored.
 		 */
 		public PdfPos max(PdfPos... other) {
 			if (other != null && other.length > 0) {
@@ -3057,7 +3247,7 @@ public class Edi3PdfUtil {
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 		/**
-		 * Duplikat erzeugen.
+		 * A new position with the same page and the same y.
 		 */
 		@Override
 		public PdfPos clone() {
@@ -3065,9 +3255,13 @@ public class Edi3PdfUtil {
 		}
 	}
 
+	/**
+	 * One typeface used while drawing: the PDF font, its size, the distance to the next line, and the colour.
+	 * Sizes are in PDF points. The line height is larger than the font height so lines do not touch.
+	 */
 	public static class PdfFont {
 		/**
-		 * Constructor.
+		 * A typeface. {@code fontheight} is the size of the glyphs. {@code lineheight} is how far the next line moves down.
 		 */
 		public PdfFont(PDFont font, float fontheight, float lineheight, Color color) {
 			Font = font;
@@ -3079,19 +3273,19 @@ public class Edi3PdfUtil {
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 		/**
-		 * The font type.
+		 * The PDFBox font, for example Helvetica.
 		 */
 		protected PDFont Font;
 
 		/**
-		 * The font type.
+		 * The PDFBox font, for example Helvetica.
 		 */
 		public void setFont(PDFont value) {
 			Font = value;
 		}
 
 		/**
-		 * The font type.
+		 * The PDFBox font, for example Helvetica.
 		 */
 		public PDFont getFont() {
 			return Font;
@@ -3100,19 +3294,19 @@ public class Edi3PdfUtil {
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 		/**
-		 * The height of the font in user-units.
+		 * Size of the glyphs, in PDF points.
 		 */
 		protected float FontHeight;
 
 		/**
-		 * The height of the font in user-units.
+		 * Size of the glyphs, in PDF points.
 		 */
 		public void setFontHeight(float value) {
 			FontHeight = value;
 		}
 
 		/**
-		 * The height of the font in user-units.
+		 * Size of the glyphs, in PDF points.
 		 */
 		public float getFontHeight() {
 			return FontHeight;
@@ -3121,19 +3315,19 @@ public class Edi3PdfUtil {
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 		/**
-		 * The height of a line in user-units.
+		 * Distance from one baseline to the next, in PDF points.
 		 */
 		protected float LineHeight;
 
 		/**
-		 * The height of a line in user-units.
+		 * Distance from one baseline to the next, in PDF points.
 		 */
 		public void setLineHeight(float value) {
 			LineHeight = value;
 		}
 
 		/**
-		 * The height of a line in user-units.
+		 * Distance from one baseline to the next, in PDF points.
 		 */
 		public float getLineHeight() {
 			return LineHeight;
@@ -3142,19 +3336,19 @@ public class Edi3PdfUtil {
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 		/**
-		 * The color of the font.
+		 * Colour the glyphs are drawn in.
 		 */
 		protected Color Color;
 
 		/**
-		 * The color of the font.
+		 * Colour the glyphs are drawn in.
 		 */
 		public void setColor(Color value) {
 			Color = value;
 		}
 
 		/**
-		 * The color of the font.
+		 * Colour the glyphs are drawn in.
 		 */
 		public Color getColor() {
 			return Color;

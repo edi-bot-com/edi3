@@ -1,5 +1,11 @@
 package com.edi_bot.edi3.util;
 
+import com.edi_bot.edi3.bean.Edi3;
+import com.edi_bot.edi3.bean.Edi3Extra;
+import com.edi_bot.edi3.bean.Edi3ExtraAmount;
+import com.edi_bot.edi3.bean.Edi3Item;
+import com.edi_bot.edi3.bean.Edi3Party;
+import com.edi_bot.edi3.bean.Edi3Tax;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonDeserializationContext;
@@ -9,14 +15,9 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
-import com.edi_bot.edi3.bean.Edi3;
-import com.edi_bot.edi3.bean.Edi3Extra;
-import com.edi_bot.edi3.bean.Edi3ExtraAmount;
-import com.edi_bot.edi3.bean.Edi3Item;
-import com.edi_bot.edi3.bean.Edi3Party;
-import com.edi_bot.edi3.bean.Edi3Tax;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
@@ -37,50 +38,64 @@ import java.util.Map;
 import java.util.TimeZone;
 
 /**
- * Utilities for the EDI-BOT-format (Version 3).
+ * Reads and writes an Edi-Bot-3 message, and helps fill it correctly.
  *
- * @author Copyright phitera.com, All rights reserved.
+ * <p>Most callers need three methods. {@link #serializeJson} writes an {@link Edi3} as JSON.
+ * {@link #deserializeJson} reads that JSON back. {@link #calc} fills the net, tax and gross amounts from the lines.
+ * {@link #translate} turns a key from {@code language.json} into English, German, French or Italian.
+ *
+ * <p>The {@code to…} methods are the conversions the setters use: trimming, upper-case ids, dates and numbers.
+ * Use them when you handle a value before you put it on a bean. The {@code is…} methods answer which side sends a
+ * message type, and whether that type carries prices.
+ *
+ * @author Copyright edi-bot.com, All rights reserved.
  */
 public class Edi3Util {
 	/**
-	 * Contains the format for dates within a message.
+	 * Pattern of a date that has no time of day: {@code yyyy-MM-dd}.
+	 * A date read without a time is stored as 23:59:59, so the whole day is included.
 	 */
 	public static final String FORMATDATE = "yyyy-MM-dd";
 
 	/**
-	 * Contains the format for dates within a message.
+	 * Pattern of a date and time in the JSON, with the timezone offset: {@code yyyy-MM-dd'T'HH:mm:ssZ}.
+	 * Example: {@code 2026-03-01T23:59:59+0100}.
 	 */
 	public static final String FORMATDATETIME = "yyyy-MM-dd'T'HH:mm:ssZ";
 
 	/**
-	 * The prefix for the translation of countries (see "language.json").
+	 * Start of a country key in {@code language.json}. The full key is this prefix plus the ISO code, for example {@code Edi3CountryOptionDE}.
 	 */
 	public final static String OPTIONCOUNTRY = "Edi3CountryOption";
 
 	/**
-	 * The prefix for the translation of features (see "language.json").
+	 * Start of an extra-field key in {@code language.json}. The full key is this prefix plus the extra id, for example {@code Edi3ExtraOptionDRAWING}.
 	 */
 	public final static String OPTIONEXTRA = "Edi3ExtraOption";
 
 	/**
-	 * The prefix for the translation of languages (see "language.json").
+	 * Start of a language key in {@code language.json}. The full key is this prefix plus the ISO 639-1 code.
 	 */
 	public final static String OPTIONLANGUAGE = "Edi3LanguageOption";
 
 	/**
-	 * The prefix for the translation of message-types (see "language.json").
+	 * Start of a message-type key in {@code language.json}. The full key is this prefix plus the type, for example {@code Edi3TypeOptionORDER}.
 	 */
 	public final static String OPTIONTYPE = "Edi3TypeOption";
 
 	/**
-	 * The prefix for the translation of units (see "language.json").
+	 * Start of a unit key in {@code language.json}. The full key is this prefix plus the unit code, for example {@code Edi3UnitOptionPCE}.
 	 */
 	public final static String OPTIONUNIT = "Edi3UnitOption";
 
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * If "true", the customer is the sender of this message-type.
+	 * {@code true} when the customer sends this message type.
+	 * That is a request for quotation, a forecast, an order, an inventory report, a goods receipt, a self-billing
+	 * invoice, a complaint, a return, customer master data or a customer message.
+	 * The supplier sends quotations, order confirmations, dispatches and invoices, so those return {@code false}.
+	 * An empty type returns {@code false}.
 	 */
 	public static boolean isCustomerOut(String type) {
 		if (type == null) {
@@ -90,22 +105,27 @@ public class Edi3Util {
 	}
 
 	/**
-	 * If "true", the customer is the role of the company sending (out=true) or receiving (out=false) a message of the
-	 * given type.
+	 * {@code true} when the customer is the company on this side of the message.
+	 * Pass {@code out} as {@code true} to ask about the sender, and {@code false} to ask about the recipient.
+	 * For an order the sender is the customer, so {@code isCustomer(true, "ORDER")} is {@code true}.
 	 */
 	public static boolean isCustomer(boolean out, String type) {
 		return (out == isCustomerOut(type));
 	}
 
 	/**
-	 * If "true", the comapny with the given role (customer or supplier) is the sender of a message of the given type.
+	 * {@code true} when the company in the given role sends this message type.
+	 * Pass {@code customer} as {@code true} for the customer and {@code false} for the supplier.
+	 * For an invoice, {@code isOut(false, "INVOICE")} is {@code true}, because the supplier sends it.
 	 */
 	public static boolean isOut(boolean customer, String type) {
 		return (customer == isCustomerOut(type));
 	}
 
 	/**
-	 * If "true", the given message-type has prices.
+	 * {@code true} when this message type carries prices: master data, contract, quotation, order request, order,
+	 * order confirmation, inventory report, warehouse report, self-billing, invoice, credit note and payment reminder.
+	 * Dispatch, receipt, transport and complaint messages return {@code false}. An empty type returns {@code false}.
 	 */
 	public static boolean isPrice(String type) {
 		if (type == null) {
@@ -117,7 +137,13 @@ public class Edi3Util {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Returns "null" if the given String is "", else the given String is returned.
+	 * Trims spaces and line breaks, and returns {@code null} when nothing is left.
+	 * When {@code maxlength} is greater than 0, the result is cut to that many characters.
+	 * A {@code maxlength} of 0 keeps the whole trimmed string. The setters use this so a blank field is stored as
+	 * {@code null} and left out of the JSON.
+	 *
+	 * @param value     The text, or {@code null}.
+	 * @param maxlength Maximum length, or 0 to keep it all.
 	 */
 	public static String toNull(String value, int maxlength) {
 		if (value == null) {
@@ -144,7 +170,12 @@ public class Edi3Util {
 	}
 
 	/**
-	 * Transforms the given String to a valid id only with (A-Z) and (0-9) with the given max. length.
+	 * Turns free text into an id. Letters become upper case, digits are kept, every other character is dropped.
+	 * The result is cut to {@code maxlength} when that is greater than 0. Returns {@code null} when nothing remains.
+	 * Document types, languages and currency codes pass through here, so {@code "en"} becomes {@code EN}.
+	 *
+	 * @param value     The text.
+	 * @param maxlength Maximum length, or 0 to keep every character that was kept.
 	 */
 	public static String toId(String value, int maxlength) {
 		value = toNull(value, 0);
@@ -160,6 +191,8 @@ public class Edi3Util {
 				result.append(c);
 			} else if (c >= 'a' && c <= 'z') {
 				result.append(c + 'A' - 'a');
+			} else if (c == '-' || c == '.' || c == '_' || c == '/') {
+				result.append('-');
 			} // Ignore unallowed characters
 		}
 		if (result.length() == 0) {
@@ -169,7 +202,9 @@ public class Edi3Util {
 	}
 
 	/**
-	 * Returns the String representation of the given value.
+	 * Text form of a value, for a log line or a PDF cell.
+	 * A boolean becomes {@code 1} or {@code 0}. A date uses {@link #FORMATDATETIME}. A number uses {@link #formatDouble}.
+	 * {@code null} stays {@code null}.
 	 */
 	public static String toString(Object value) {
 		if (value == null) {
@@ -194,7 +229,9 @@ public class Edi3Util {
 	}
 
 	/**
-	 * Returns the boolean-value.
+	 * Reads a boolean from a boolean or from text.
+	 * {@code true}, {@code 1}, {@code y}, {@code yes}, {@code j}, {@code ja} and {@code X} are {@code true}.
+	 * Anything else, including {@code null}, is {@code false}.
 	 */
 	public static boolean toBoolean(Object value) {
 		try {
@@ -209,17 +246,18 @@ public class Edi3Util {
 					String s = toNull((String) value, 0);
 					if (s != null) {
 						s = s.toLowerCase();
-						return (s.equals("true") || s.equals("1") || s.equals("j") || s.equals("ja") || s.equals("y") || s.equals("yes") || s.equals("X"));
+						return (s.equals("true") || s.equals("1") || s.equals("j") || s.equals("ja") || s.equals("y") || s.equals("yes") || s.equals("x"));
 					}
 				}
 			}
-		} catch (Exception e) {
+		} catch (Exception ignore) {
 		}
 		return false;
 	}
 
 	/**
-	 * Returns the int-value.
+	 * Reads an integer from a number or from text. A fractional number is rounded to the nearest integer.
+	 * Returns 0 when the value is missing or not a number. Line ids use this so {@code "0003"} and {@code 3} agree.
 	 */
 	public static int toInt(Object value) {
 		try {
@@ -250,13 +288,16 @@ public class Edi3Util {
 					return (int) Math.round(((Double) value).doubleValue());
 				}
 			}
-		} catch (Exception e) {
+		} catch (Exception ignore) {
 		}
 		return 0;
 	}
 
 	/**
-	 * Returns the double-value.
+	 * Reads a decimal number from a number or from text.
+	 * A comma is accepted as the decimal separator. When both a comma and a dot are present, the one that appears
+	 * last is the decimal separator and the other is a thousands separator.
+	 * Returns 0 when the value is missing or not a number.
 	 */
 	public static double toDouble(Object value) {
 		try {
@@ -305,7 +346,8 @@ public class Edi3Util {
 	}
 
 	/**
-	 * Rounding the given value.
+	 * Rounds half up to {@code digits} places after the decimal point.
+	 * Amounts on the beans are stored with 6 digits. A negative {@code digits} returns {@code d} unchanged.
 	 */
 	public static double round(double d, int digits) {
 		if (digits < 0) {
@@ -315,12 +357,15 @@ public class Edi3Util {
 	}
 
 	/**
-	 * Format for Double with 6 sub-comma-digits.
+	 * Shared formatter used by {@link #formatDouble}. The pattern keeps ten digits, and {@link #formatDouble} then
+	 * cuts the trailing zeros. Do not change this formatter. It is not safe to use from two threads at once.
 	 */
 	public static final DecimalFormat DOUBLEFORMAT = new DecimalFormat("0.0000000000");
 
 	/**
-	 * Formats the given value as a String. digits=-1 only removes all "0" at the end.
+	 * Decimal text with a dot as the separator and no trailing zeros.
+	 * {@code digits} is the number of places the value is rounded to before formatting.
+	 * A negative {@code digits} skips that rounding and only cuts trailing zeros.
 	 */
 	public static String formatDouble(double value, int digits) {
 		String result = DOUBLEFORMAT.format(round(value, digits)).replace(',', '.');
@@ -338,7 +383,9 @@ public class Edi3Util {
 	}
 
 	/**
-	 * Returns the timestamp.
+	 * Reads a {@link java.util.Calendar} from a calendar, a {@link java.util.Date}, a millisecond value or text.
+	 * Text may be {@code yyyy-MM-dd}, {@code dd.MM.yyyy} or {@code MM/dd/yyyy}, with an optional time.
+	 * A date without a time becomes 23:59:59 of that day. Returns {@code null} when the value cannot be read.
 	 */
 	public static Calendar toCalendar(Object value) {
 		if (value != null) {
@@ -412,7 +459,10 @@ public class Edi3Util {
 	}
 
 	/**
-	 * Returns the timestamp.
+	 * Parses {@code value} with the given {@link java.text.SimpleDateFormat} pattern.
+	 * A two-digit year is put into the current century. A year of 1970 is treated as "no year" and moved to this
+	 * year, or to next year when that moment is already past. A time of midnight becomes 23:59:59.
+	 * Returns {@code null} when {@code value} or {@code format} is empty, or when the text does not match.
 	 */
 	public static Calendar toCalendar(String value, String format) {
 		if (value == null || value.length() == 0 || format == null) {
@@ -454,7 +504,8 @@ public class Edi3Util {
 	}
 
 	/**
-	 * Checks if the Strings equals eachother.
+	 * {@code true} when the two strings are equal.
+	 * {@code null} and an empty string count as the same, so a missing field matches a blank one.
 	 */
 	public static boolean equals(String s1, String s2) {
 		if ((s1 == null || s1.length() == 0) && (s2 == null || s2.length() == 0)) {
@@ -466,17 +517,46 @@ public class Edi3Util {
 		return s1.equals(s2);
 	}
 
+	/**
+	 * Copies an InputStream to an OutputStream.
+	 */
+	public static void copyStream(InputStream in, OutputStream out) throws Exception {
+		if (in == null || out == null) {
+			return;
+		}
+		byte[] bytes = new byte[4096];
+		int len = -1;
+		while ((len = in.read(bytes, 0, bytes.length)) > 0) {
+			out.write(bytes, 0, len);
+		}
+	}
+
+	/**
+	 * Returns the bytes of the given InputStream.
+	 */
+	public static byte[] toBytes(InputStream in) throws Exception {
+		if (in == null) {
+			return new byte[0];
+		}
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		copyStream(in, out);
+		out.close();
+		return out.toByteArray();
+	}
+
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * If "true", the given feature ID is a standard feature ID.
+	 * {@code true} when {@code extra} is one of the {@code EXTRA…} constants on {@link com.edi_bot.edi3.bean.Edi3Extra}.
+	 * Standard ids receive a translated label on the PDF. An id the two companies invented themselves returns {@code false}
+	 * and is printed as it is. The internal prefix {@code @} is not a standard id.
 	 */
-	public static boolean isExtraStandard(String featureid) {
-		featureid = Edi3Util.toNull(featureid, 64);
-		if (featureid == null) {
+	public static boolean isExtraStandard(String extra) {
+		extra = Edi3Util.toNull(extra, 64);
+		if (extra == null) {
 			return false;
 		}
-		switch (featureid.toUpperCase()) {
+		switch (extra.toUpperCase()) {
 			case Edi3Extra.EXTRAARTICLE:
 			case Edi3Extra.EXTRACOMMISION:
 			case Edi3Extra.EXTRACOMMODITYCODE:
@@ -492,6 +572,7 @@ public class Edi3Util {
 			case Edi3Extra.EXTRACUSTOMSPREFERENCE:
 			case Edi3Extra.EXTRACUSTOMSTARIFF:
 			case Edi3Extra.EXTRADRAWING:
+			case Edi3Extra.EXTRADUNS:
 			case Edi3Extra.EXTRAECLASS:
 			case Edi3Extra.EXTRAENDCUSTOMERID:
 			case Edi3Extra.EXTRAENDCUSTOMERORDERID:
@@ -503,6 +584,7 @@ public class Edi3Util {
 			case Edi3Extra.EXTRARESTRICTIONAL:
 			case Edi3Extra.EXTRARESTRICTIONECCN:
 			case Edi3Extra.EXTRASENT:
+			case Edi3Extra.EXTRASSCC:
 			case Edi3Extra.EXTRASTOCKDESTINATION:
 			case Edi3Extra.EXTRASTOCKMAX:
 			case Edi3Extra.EXTRASTOCKMIN:
@@ -519,7 +601,8 @@ public class Edi3Util {
 	}
 
 	/**
-	 * If "true", the given message type is a standard type.
+	 * {@code true} when {@code type} is one of the {@code TYPE…} constants on {@link Edi3}.
+	 * Other type strings are kept, but they have no translated label and {@link #isCustomerOut} does not know who sends them.
 	 */
 	public static boolean isTypeStandard(String type) {
 		type = Edi3Util.toId(type, 32);
@@ -558,7 +641,9 @@ public class Edi3Util {
 	}
 
 	/**
-	 * If "true", the given unit is a standard unit.
+	 * {@code true} when {@code unit} is one of the {@code UNIT…} constants on {@link com.edi_bot.edi3.bean.Edi3Item}.
+	 * Those codes follow recommendation 20 of UN/ECE, for example {@code PCE} for a piece and {@code KGM} for a kilogram.
+	 * Any other unit is allowed and is printed as written.
 	 */
 	public static boolean isUnitStandard(String unit) {
 		if (toNull(unit, 0) == null) {
@@ -601,7 +686,10 @@ public class Edi3Util {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The verbal message type.
+	 * Text to print for a country code.
+	 * Blank input returns an empty string. When {@code value} is a standard extra id, the result is the placeholder
+	 * <code>${Edi3CountryOption…}</code>, which {@link #translate} can replace. Any other value, including an ISO country
+	 * code such as {@code DE}, is returned trimmed and without a placeholder.
 	 */
 	public static String toCountryVerbal(String value) {
 		value = toNull(value, 0);
@@ -615,7 +703,8 @@ public class Edi3Util {
 	}
 
 	/**
-	 * The verbal message type.
+	 * The ISO 4217 currency code in upper case, cut to three characters, or an empty string when {@code value} is blank.
+	 * The code is already the label. This method does not wrap a translation placeholder.
 	 */
 	public static String toCurrencyVerbal(String value) {
 		value = toId(value, 3);
@@ -626,7 +715,8 @@ public class Edi3Util {
 	}
 
 	/**
-	 * The verbal message type.
+	 * Label of an extra id. A standard id becomes <code>${Edi3ExtraOption…}</code> so {@link #translate} can turn it into
+	 * a word. An id the two companies defined is returned unchanged. Blank input returns an empty string.
 	 */
 	public static String toExtraVerbal(String value) {
 		value = toNull(value, 0);
@@ -640,7 +730,8 @@ public class Edi3Util {
 	}
 
 	/**
-	 * The verbal message type.
+	 * Label of a message type. A standard type becomes <code>${Edi3TypeOption…}</code> so {@link #translate} can turn
+	 * {@code ORDER} into "Order". Any other type is returned unchanged. Blank input returns an empty string.
 	 */
 	public static String toTypeVerbal(String value) {
 		value = toNull(value, 32);
@@ -654,7 +745,8 @@ public class Edi3Util {
 	}
 
 	/**
-	 * The verbal unit.
+	 * Label of a unit code. A standard unit becomes <code>${Edi3UnitOption…}</code> so {@link #translate} can turn
+	 * {@code PCE} into "piece". Any other unit is returned unchanged. Blank input returns an empty string.
 	 */
 	public static String toUnitVerbal(String value) {
 		value = toNull(value, 8);
@@ -670,23 +762,31 @@ public class Edi3Util {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Calculates the unique hash of the address of the given party.
+	 * Builds a stable party id from the address, so the same location gets the same id.
+	 * Country and postal code are kept readable. City and street are reduced to a short hash.
+	 * When the address is not complete enough, the domain of the e-mail is used, and then the tax id.
+	 * Returns {@code null} when none of that is present.
 	 *
-	 * @param party The party of which the address should be hashed (using county, postal code and street).
+	 * @param party The party. Country, postal code, city, street, e-mail and tax id are read from it.
 	 */
 	public static String calcPartyId(Edi3Party party) {
 		if (party == null) {
 			return null;
 		}
-		return calcPartyId(party.getCountry(), party.getPostalCode(), party.getCity(), party.getStreet(), party.getEmail(), party.getTaxPayerKey());
+		return calcPartyId(party.getCountry(), party.getPostalCode(), party.getCity(), party.getStreet(), party.getEmail(), party.getTaxPayerId());
 	}
 
 	/**
-	 * Calculates the unique hash of the address of the given party.
+	 * Builds a stable party id from the address parts. See {@link #calcPartyId(com.edi_bot.edi3.bean.Edi3Party)}.
+	 * The result starts with the country code and up to five characters of the postal code, and ends with a hash of
+	 * the city and the street. Street words such as "Strasse" are folded so small spelling differences still match.
 	 *
-	 * @param country    The country (ISO 3166:2001).
-	 * @param postalcode The postal code.
-	 * @param street     The street.
+	 * @param country    ISO 3166-1 alpha-2 country code.
+	 * @param postalcode Postal code.
+	 * @param city       City. Hashed together with the street.
+	 * @param street     Street. Hashed together with the city.
+	 * @param email      Used when the address cannot be hashed. The domain after {@code @} is returned.
+	 * @param taxpayerid Used when neither the address nor the e-mail yields an id.
 	 */
 	public static String calcPartyId(String country, String postalcode, String city, String street, String email, String taxpayerid) {
 		String hash = toId((city == null ? "" : city.toUpperCase().replace("Ä", "AE").replace("Ö", "OE").replace("Ü", "UE").replace("ß", "SS")) + (street == null ? null : street.toUpperCase().replace("Ä", "AE").replace("Ö", "OE").replace("Ü", "UE").replace("ß", "SS").replace("STREET", "ST").replace("STRASSE", "ST").replace("STR", "ST")), 0);
@@ -729,7 +829,14 @@ public class Edi3Util {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Calculates the amounts of the given document.
+	 * Fills the amounts on the message from its lines and its monetary extras.
+	 * Each line net is {@code quantity * basePrice / baseQuantity}, plus the amounts in the line's extras.
+	 * Those nets are grouped by tax id. Each {@link com.edi_bot.edi3.bean.Edi3Tax} then receives its net and its
+	 * tax amount, which is the net times the percent divided by 100. The message net, tax and gross are set from that.
+	 * A tax id that appears on a line but not yet on the message is added with a percent of 0.
+	 *
+	 * @param edi    The message. Its amount fields are overwritten.
+	 * @param digits Decimal places for every sum. 2 is the usual choice for money.
 	 */
 	public static void calc(Edi3 edi, int digits) {
 		if (edi == null) {
@@ -775,7 +882,14 @@ public class Edi3Util {
 	}
 
 	/**
-	 * Calculates the net amount of the given item.
+	 * Net amount of one line: {@code quantity * basePrice / baseQuantity}, plus each monetary extra on that line.
+	 * The line's own net is added to {@code taxnetamounts} under the line's tax id. An extra amount is added under
+	 * its own tax id, or under the line's tax id when the extra says {@link com.edi_bot.edi3.bean.Edi3ExtraAmount#TAXIDITEM}.
+	 * Does not change the line. {@link #calc} writes the result back with {@code setNetAmount}.
+	 *
+	 * @param item          The line. {@code null} yields 0.
+	 * @param taxnetamounts Sum of nets per tax id. This method adds to the map.
+	 * @param digits        Decimal places.
 	 */
 	public static double calcItemNetAmount(Edi3Item item, Map<String, Double> taxnetamounts, int digits) {
 		if (item == null) {
@@ -803,43 +917,101 @@ public class Edi3Util {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The Map containing all translations.
+	 * Labels loaded from {@code language.json}, keyed by the translation key. Filled on the first call to {@link #translate}.
 	 */
 	private static Map<String, Object> Translations = null;
 
 	/**
-	 * Returns the translation of the field-name at the given path (e.g. "Items_0_ArticleCustomer" referes to the
-	 * customer's article number of the first item).
+	 * Returns the translation for the given formated String ("${...|p0|p1|...|p9}") in the requested language. The
+	 * additional parameters (p0, p1, ... p9) are inserted into the translation for the sub-string (|0, |1, ... |9).
 	 */
-	public static String translateField(String path, String language) throws Exception {
-		if (path == null) {
+	public static String format(String f, String language) { // RECURSIVE
+		if (f == null) {
 			return null;
 		}
-		int p = path.lastIndexOf('_');
-		if (p < 0) {
-			return translate("Edi3" + path, language);
-		} else {
-			int q = path.lastIndexOf('_', p - 1);
-			if (q < 0) {
-				return translate("Edi3" + path.substring(0, p) + path.substring(p + 1), language);
-			} else {
-				return translate("Edi3" + path.substring(q + 1, p) + path.substring(p + 1), language);
+		if (language == null) {
+			language = "EN";
+		}
+		List<String> ff;
+		String p;
+		int i, j, k, deep;
+		i = -1;
+		while ((i = f.indexOf("${", i)) >= 0) {
+			deep = 1;
+			ff = new ArrayList<>();
+			j = i + 1;
+			k = i + 2;
+			while (deep > 0 && ++j < f.length()) {
+				if (f.charAt(j) == '{') {
+					deep++;
+				} else if (f.charAt(j) == '|' && deep == 1) {
+					ff.add(f.substring(k, j));
+					k = j + 1;
+				} else if (f.charAt(j) == '}') {
+					if (deep == 1) {
+						ff.add(f.substring(k, j));
+					}
+					deep--;
+				}
+			}
+			if (deep > 0) { // Uncomplete format
+				// No App.error(...) here! This could be recursive
+				return f;
+			}
+			if (ff.size() == 0) {
+				i = j;
+			} else if (ff.size() == 1) { // No parameters
+				p = translate(ff.get(0), language);
+				if (p == null) { // Not found
+					return f;
+				} else {
+					if (p.indexOf("${") >= 0) {
+						p = format(p, language); // RECURSIVE
+					}
+					if (p == null) { // Not found => cancel translation
+						return f;
+					}
+					f = f.substring(0, i) + p + f.substring(j + 1);
+					j = i + p.length() - 1;
+				}
+			} else { // With parameters
+				p = translate(ff.get(0) + "|", language);
+				if (p == null) { // Not found
+					return f;
+				} else {
+					if (p.indexOf("${") >= 0) {
+						p = format(p, language); // RECURSIVE
+					}
+					k = -1;
+					while (++k < ff.size() - 1) { // Parameter einsetzen
+						String s = format(ff.get(k + 1), language);
+						p = p.replace("|" + k, s == null ? "" : s);
+					}
+					f = f.substring(0, i) + p + f.substring(j + 1);
+					j = i + p.length() - 1;
+				}
 			}
 		}
+		return f;
 	}
 
 	/**
-	 * Returns the translation for the field-name of the given field within the given object.
+	 * Translated name of one field of a bean, for example the {@code City} of an {@link com.edi_bot.edi3.bean.Edi3Party}.
+	 * The key in {@code language.json} is {@code Edi3}, the simple class name, and the field name.
+	 * Returns {@code null} when the object, the field or the label is missing.
 	 */
-	public static String translateField(Object o, String field, String language) throws Exception {
+	public static String translateField(Object o, String field, String language) {
 		if (o == null || field == null) {
 			return null;
 		}
-		return translate("Edi3" + (o.getClass() == String.class ? (String) o : o.getClass().getSimpleName()) + field, language);
+		return translate((o.getClass() == String.class ? (String) o : o.getClass().getSimpleName()) + field, language);
 	}
 
 	/**
-	 * Returns the translation for the given language-key in the requested language.
+	 * Looks up {@code key} in {@code language.json} and returns the text for {@code language}.
+	 * {@code language} is {@code EN}, {@code DE}, {@code FR} or {@code IT}. An unknown language, or a missing
+	 * translation, falls back to English. Returns {@code null} when the key itself is unknown.
+	 * The file is loaded once, from the classpath at {@code com/edi_bot/edi3/language.json}.
 	 */
 	@SuppressWarnings("unchecked")
 	public static String translate(String key, String language) {
@@ -850,21 +1022,10 @@ public class Edi3Util {
 			try {
 				InputStream in = Thread.currentThread().getContextClassLoader().getResourceAsStream("com/edi_bot/edi3/language.json");
 				if (in == null) {
-					throw new Exception("${Edi3ErrorMissing|com/phitera/edi3/language.json}");
+					throw new Exception("${ErrorMissing|com/edi_bot/edi3/language.json}");
 				}
-				ByteArrayOutputStream out = new ByteArrayOutputStream();
-				byte[] buffer = new byte[4096];
-				int len = -1;
-				while ((len = in.read(buffer, 0, buffer.length)) > 0) {
-					out.write(buffer, 0, len);
-				}
-				out.close();
+				Translations = (Map<String, Object>) getGson().fromJson(new String(toBytes(in), StandardCharsets.UTF_8), Map.class);
 				in.close();
-				GsonBuilder builder = new GsonBuilder();
-				builder.registerTypeAdapter(List.class, new ListTypeAdapter());
-				builder.registerTypeAdapter(ArrayList.class, new ListTypeAdapter());
-				Gson gson = builder.create();
-				Translations = (Map<String, Object>) gson.fromJson(new String(out.toByteArray(), StandardCharsets.UTF_8), Map.class);
 			} catch (Exception e) {
 				e.printStackTrace();
 				Translations = new LinkedHashMap<>();
@@ -887,19 +1048,22 @@ public class Edi3Util {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * Transforms the given message into a text (formatted in JSON).
+	 * Writes the message as JSON. Dates use {@link #FORMATDATETIME}. Empty lists are written the way the getters
+	 * return them, so call {@link Edi3#normalize} first when you want empty parts left out.
+	 * Returns {@code null} when {@code message} is {@code null}.
 	 */
-	public static String serializeJson(Edi3 message) throws Exception {
-		if (message == null) {
+	public static String serializeJson(Edi3 edi) {
+		if (edi == null) {
 			return null;
 		}
-		return getGson().toJson(message);
+		return getGson().toJson(edi);
 	}
 
 	/**
-	 * Transforms the given text (formatted in JSON) into a message.
+	 * Reads a message from JSON produced by {@link #serializeJson}.
+	 * Returns {@code null} when {@code value} is blank. Unknown fields in the JSON are ignored.
 	 */
-	public static Edi3 deserializeJson(String value) throws Exception {
+	public static Edi3 deserializeJson(String value) {
 		value = toNull(value, 0);
 		if (value == null) {
 			return null;
@@ -908,14 +1072,14 @@ public class Edi3Util {
 	}
 
 	/**
-	 * Contains the class to serialize and deserialize JSON.
+	 * Shared Gson instance used by {@link #serializeJson} and {@link #deserializeJson}. Created on first use.
 	 */
 	protected static Gson Gson = null;
 
 	/**
-	 * Returns the class to serialize and deserialize JSON.
+	 * The Gson instance that knows how to read and write lists and {@link java.util.Calendar} values of a message.
 	 */
-	protected static Gson getGson() {
+	public static Gson getGson() {
 		if (Gson == null) {
 			GsonBuilder builder = new GsonBuilder();
 			builder.setDateFormat(FORMATDATETIME);
@@ -929,7 +1093,8 @@ public class Edi3Util {
 	}
 
 	/**
-	 * Class to serialize and deserialize lists.
+	 * Reads a JSON array into a {@link java.util.List}. A JSON value that is not an array becomes {@code null},
+	 * which is how a missing list is stored on the beans.
 	 */
 	public static class ListTypeAdapter implements JsonDeserializer<List<?>> {
 		@Override
@@ -948,7 +1113,8 @@ public class Edi3Util {
 	}
 
 	/**
-	 * Class to serialize and deserialize dates.
+	 * Writes a {@link java.util.Calendar} as {@link Edi3Util#FORMATDATETIME} and reads that text back.
+	 * The same year and midnight rules as {@link Edi3Util#toCalendar(String, String)} apply.
 	 */
 	public static class CalendarTypeAdapter implements JsonSerializer<Calendar>, JsonDeserializer<Calendar> {
 		@Override
@@ -989,7 +1155,7 @@ public class Edi3Util {
 					c.set(Calendar.SECOND, 59);
 					c.set(Calendar.MILLISECOND, 0);
 				}
-			} catch (Exception e) {
+			} catch (Exception ignore) {
 			}
 			return c;
 		}
