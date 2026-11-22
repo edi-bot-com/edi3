@@ -68,7 +68,7 @@ public abstract class Edi3Extra {
 	public final static String PREFIXNAMESPACE = "X-";
 
 	/**
-	 * This is the prefix for the Edi-Bot-3-namespace.
+	 * This is the prefix for the EDI-BOT-3-namespace.
 	 */
 	public final static String PREFIXNAMESPACEEDI3 = PREFIXNAMESPACE + "EDI3-";
 

@@ -1,5 +1,5 @@
 /**
- * Records of one company as published at the Edi-Bot-3 EDI-BOT-HUB, hub.edi-bot.net.
+ * Records of one company as published at the EDI-BOT-3 EDI-BOT-HUB, hub.edi-bot.net.
  *
  * <p>{@link Edi3Hub} is the record of a party. The party id on that record is the id written into
  * {@link com.edi_bot.edi3.bean.Edi3} as the customer or the supplier. The record also carries the postal address,

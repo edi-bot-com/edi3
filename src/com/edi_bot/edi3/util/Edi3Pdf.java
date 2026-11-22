@@ -113,7 +113,7 @@ public class Edi3Pdf {
 	public static final String BOOKMARKTITLE = "Edi3";
 
 	/**
-	 * The filename of a Edi-Bot-3-JSON embedded in the PDF.
+	 * The filename of a EDI-BOT-3-JSON embedded in the PDF.
 	 */
 	public static final String FILENAMEEDI3 = "edi3.json";
 
@@ -2858,9 +2858,9 @@ public class Edi3Pdf {
 	}
 
 	/**
-	 * Reads the Edi-Bot-3-message back out of a PDF. The attachment whose name ends with {@code _edi3.json} wins.
+	 * Reads the EDI-BOT-3-message back out of a PDF. The attachment whose name ends with {@code _edi3.json} wins.
 	 * When there is none, the last {@code .json} attachment is tried. Returns {@code null} when the PDF is missing
-	 * or no JSON attachment can be read as a Edi-Bot-3-message.
+	 * or no JSON attachment can be read as a EDI-BOT-3-message.
 	 */
 	public static Edi3 getEdi3(PDDocument pdf) throws Exception {
 		if (pdf == null) {

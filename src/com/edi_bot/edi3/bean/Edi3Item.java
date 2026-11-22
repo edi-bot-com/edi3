@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * One line of an Edi-Bot-3 message: an article or a service, with its quantity, dates and price.
+ * One line of an EDI-BOT-3 message: an article or a service, with its quantity, dates and price.
  *
  * <p>The line id is unique inside the message. The article is identified by the customer's number, the
  * supplier's number, or both. The quantity is in {@link #getUnit()}. A quantity of 0 means the line is

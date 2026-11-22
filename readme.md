@@ -1,21 +1,21 @@
-Edi-Bot-3 data format
+EDI-BOT-3 data format
 =
 
 What it is
 -
-Edi-Bot-3 is a simple definition of the business documents that two companies exchange, such as orders, order
+EDI-BOT-3 is a simple definition of the business documents that two companies exchange, such as orders, order
 confirmations and invoices.
 
 The aim is a connection to a business partner without a project for the IT department. When a company says "we
-communicate via Edi-Bot-3", the format and the transmission channels are already decided.
+communicate via EDI-BOT-3", the format and the transmission channels are already decided.
 
-Three kinds of reader use the same Edi-Bot-3-document:
+Three kinds of reader use the same EDI-BOT-3-document:
 
 - A person reads a PDF that looks like an ordinary business document.
 - An ERP system reads the same content as data, including the references to earlier documents.
 - An AI agent reads, in the EDI-BOT-HUB, what the partner requires, and can then build the connection.
 
-Edi-Bot-3 is a small interface between companies, and it still has room for the fields that one partnership needs.
+EDI-BOT-3 is a small interface between companies, and it still has room for the fields that one partnership needs.
 
 How it works
 -
@@ -40,11 +40,11 @@ How it works
   - The sender signs the PDF/A. The partner checks the signature with the sender's public key from the EDI-BOT-HUB.
   - A digital signature ensures that a received document was issued by the sender.
   - Through the build-in public key / private key infrastructure trust can be established easily.
-- The Edi-Bot-3-message travels by web service or by e-mail.
+- The EDI-BOT-3-message travels by web service or by e-mail.
   - A REST web service receives the signed PDF. When the receiver has published a public key, that PDF is encrypted.
   - By e-mail, the same PDF is the attachment.
   - Both channels are configured in the same way for every participant.
-- The clients to the Edi-Bot-3-network are open source.
+- The clients to the EDI-BOT-3-network are open source.
   - Download: https://github.com/edi-bot-com/edi3
   - The languages so far are Java 11 and Python 3.
 
@@ -52,7 +52,7 @@ The central EDI-BOT-HUB
 -
 A central EDI-BOT-HUB at https://hub.edi-bot.net coordinates the connection between the participants.
 
-- It holds all the communication parameters for every Edi-Bot-3 participant.
+- It holds all the communication parameters for every EDI-BOT-3 participant.
 - These communication parameters are available only through white-listing. So only an accepted partner can read them.
 - Further more very company chooses how it appears:
   - Hidden: the company is not listed. A partner that is already white-listed can still read its parameters.
@@ -79,7 +79,7 @@ Why is this a good idea?
 - A connection can be set up without an IT project.
 - The kernel of the message is small. Extra fields cover the special cases, and other participants can still read the
   basic fields.
-- Data that an AI system has taken from somewhere else can be written into an Edi-Bot-3 message and then taken over by
+- Data that an AI system has taken from somewhere else can be written into an EDI-BOT-3 message and then taken over by
   an ERP system.
 - One reader handles all 24 message types, because an order, a dispatch note and an invoice have the same shape.
 - A PDF/A is the message. Embedded in it a JSON holds the data for technical processes. The PDF has as digital signature

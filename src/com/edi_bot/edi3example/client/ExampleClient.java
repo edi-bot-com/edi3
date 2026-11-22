@@ -21,8 +21,8 @@ public class ExampleClient extends Edi3Client {
 	 */
 	public static void main(String[] args) throws Exception {
 		if (args.length != 3) {
-			System.out.println("This is an example client for Edi-Bot3-messaging.");
-			System.out.println("1. argument: The path to the outbound folder containing Edi-Bot-3-JSON-files to be sent.");
+			System.out.println("This is an example client for EDI-BOT3-messaging.");
+			System.out.println("1. argument: The path to the outbound folder containing EDI-BOT-3-JSON-files to be sent.");
 			System.out.println("2. argument: The path to the inbound folder. Here we will put received messages (PDF+JSON).");
 			System.exit(-1);
 			return;
@@ -57,7 +57,7 @@ public class ExampleClient extends Edi3Client {
 							throw new Exception("File could not be read as JSON.");
 						}
 
-						byte[] bytes = client.send(edi); // Sending the file to the Edi-Bot-3-network
+						byte[] bytes = client.send(edi); // Sending the file to the EDI-BOT-3-network
 
 						FileOutputStream fos = new FileOutputStream(new File(outfiles[i].getParentFile(), "sent-" + outfiles[i].getName().substring(0, outfiles[i].getName().length() - 5) + ".pdf"));
 						fos.write(bytes);
@@ -73,7 +73,7 @@ public class ExampleClient extends Edi3Client {
 			}
 		}
 
-		// Receiving Edi-Bot-3-PDFs via e-mail
+		// Receiving EDI-BOT-3-PDFs via e-mail
 		int count = 0;
 		byte[] bytes;
 		while (++count <= 3 && (bytes = client.receiveEmail()) != null) { // Receiving max. 3 e-mails using the client
@@ -85,7 +85,7 @@ public class ExampleClient extends Edi3Client {
 				bytes = client.decrypt(bytes); // If there is a private key decrypt the bytes of the PDF first
 
 				pdf = Edi3Pdf.deserializeBytes(bytes);
-				edi = Edi3Pdf.getEdi3(pdf); // Retrieving the embedded Edi-Bot-3-JSON file
+				edi = Edi3Pdf.getEdi3(pdf); // Retrieving the embedded EDI-BOT-3-JSON file
 				if (edi == null) {
 					throw new Exception("Missing edi-bot-3.json.");
 				}
@@ -230,7 +230,7 @@ public class ExampleClient extends Edi3Client {
 	 */
 	@Override
 	protected String getSendEmail() {
-		// TODO: Put the e-mail-address you use for sending the Edi-Bot-3-messages here.
+		// TODO: Put the e-mail-address you use for sending the EDI-BOT-3-messages here.
 		return null;
 	}
 
@@ -277,7 +277,7 @@ public class ExampleClient extends Edi3Client {
 	 */
 	@Override
 	protected String getReceiveEmail() {
-		// TODO: Put the e-mail-address you use for receiving the Edi-Bot-3-messages here.
+		// TODO: Put the e-mail-address you use for receiving the EDI-BOT-3-messages here.
 		return getSendEmail(); // This is often the same as getSendEmail()
 	}
 
@@ -369,7 +369,7 @@ public class ExampleClient extends Edi3Client {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The (optional) URL of the web service of the Edi-Bot-3-provider this client pulls Edi-Bot-3-messages from
+	 * The (optional) URL of the web service of the EDI-BOT-3-provider this client pulls EDI-BOT-3-messages from
 	 * ({@code null}=no pulling possible). Pulled messages are always unencrypted because encyption is handled by the
 	 * web service delivering the data.
 	 * With reliable messaging this URL only pulls the next message without deleting it from the server. Call
@@ -377,7 +377,7 @@ public class ExampleClient extends Edi3Client {
 	 * This enables reliable messaging with the server because no message can be lost if a server wents down during
 	 * transmissions. Reliabable messaging is enabled, when {@link #getPullAcknowledgeUrl()} is filled with a URL for
 	 * acknowledgement.
-	 * Without reliable messaging, Edi-Bot-3-messages are deleted from the queue after they were pulled. Nevertheless
+	 * Without reliable messaging, EDI-BOT-3-messages are deleted from the queue after they were pulled. Nevertheless
 	 * {@link #acknowledgePull(Edi3Response)} can be called to be sure.
 	 */
 	protected String getPullUrl() {
@@ -386,7 +386,7 @@ public class ExampleClient extends Edi3Client {
 	}
 
 	/**
-	 * The (optional) URL of the web service for the acknowledgement of the last pulled Edi-Bot-3-message
+	 * The (optional) URL of the web service for the acknowledgement of the last pulled EDI-BOT-3-message
 	 * ({@code null}=no reliable messaging is possible). With reliable messaging enabled, every pulled message must be
 	 * acknowledged using {@link #acknowledgePull(Edi3Response)}, so the next message can be pulled.
 	 */

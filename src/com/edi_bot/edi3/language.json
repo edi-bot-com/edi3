@@ -594,8 +594,8 @@
 		"IT": "E-mail"
 	},
 	"Edi3EmailBody|": {
-		"EN": "Dear ladies and gentlemen,\n\nYou will find our message '|0' attached. |1\n\nThe attachment is a PDF according to the Edi-Bot-3 standard (see https://edi-bot.com/edi3). |2\n\nKind regards,",
-		"DE": "Sehr geehrte Damen und Herren,\n\nAnbei erhalten Sie im Anhang unsere Nachricht '|0'. |1\n\nDer Anhang ist ein PDF nach dem Edi-Bot-3-Standard (siehe https://edi-bot.com/edi3). |2\n\nMit freundlichen Grüßen,",
+		"EN": "Dear ladies and gentlemen,\n\nYou will find our message '|0' attached. |1\n\nThe attachment is a PDF according to the EDI-BOT-3 standard (see https://edi-bot.com/edi3). |2\n\nKind regards,",
+		"DE": "Sehr geehrte Damen und Herren,\n\nAnbei erhalten Sie im Anhang unsere Nachricht '|0'. |1\n\nDer Anhang ist ein PDF nach dem EDI-BOT-3-Standard (siehe https://edi-bot.com/edi3). |2\n\nMit freundlichen Grüßen,",
 		"FR": "Chers Mesdames et Messieurs,\n\nVous trouverez notre message '|0' en pièce jointe. |1\n\nLa pièce jointe est un PDF selon la norme Edi Bot 3 (voir https://edi-bot.com/edi3). |2\n\nCordialement,",
 		"IT": "Gentili signore e signori,\n\nIn allegato troverai il nostro messaggio '|0'. |1\n\nL'allegato è un PDF secondo lo standard Edi Bot 3 (vedi https://edi-bot.com/edi3). |2\n\nCordiali saluti,"
 	},

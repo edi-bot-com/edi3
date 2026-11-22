@@ -38,7 +38,7 @@ import java.util.Map;
 import java.util.TimeZone;
 
 /**
- * Reads and writes an Edi-Bot-3 message, and helps fill it correctly.
+ * Reads and writes an EDI-BOT-3 message, and helps fill it correctly.
  *
  * <p>Most callers need three methods. {@link #serializeJson} writes an {@link Edi3} as JSON.
  * {@link #deserializeJson} reads that JSON back. {@link #calc} fills the net, tax and gross amounts from the lines.

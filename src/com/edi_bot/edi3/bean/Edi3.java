@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * One Edi-Bot-3 message: the document a customer and a supplier exchange.
+ * One EDI-BOT-3 message: the document a customer and a supplier exchange.
  *
  * <p>Set {@link #setType} to one of the {@code TYPE…} constants, then the parties, the line items and,
  * when the type carries prices, the currency and the taxes. The same class is used for every message type.
@@ -27,14 +27,14 @@ import java.util.Set;
 public class Edi3 {
 	/**
 	 * Identifier of this data format. Required, and always {@link #FORMAT}.
-	 * Writers set it so a reader can tell an Edi-Bot-3 document from any other JSON.
+	 * Writers set it so a reader can tell an EDI-BOT-3 document from any other JSON.
 	 * The value is cut to 32 characters.
 	 */
 	protected String Format = FORMAT;
 
 	/**
 	 * Identifier of this data format. Required, and always {@link #FORMAT}.
-	 * Writers set it so a reader can tell an Edi-Bot-3 document from any other JSON.
+	 * Writers set it so a reader can tell an EDI-BOT-3 document from any other JSON.
 	 * The value is cut to 32 characters.
 	 */
 	public void setFormat(String value) {
@@ -43,7 +43,7 @@ public class Edi3 {
 
 	/**
 	 * Identifier of this data format. Required, and always {@link #FORMAT}.
-	 * Writers set it so a reader can tell an Edi-Bot-3 document from any other JSON.
+	 * Writers set it so a reader can tell an EDI-BOT-3 document from any other JSON.
 	 * The value is cut to 32 characters.
 	 */
 	public String getFormat() {
@@ -631,7 +631,7 @@ public class Edi3 {
 	}
 
 	/**
-	 * Find the line item of the given identification in the Edi-Bot-3-message.
+	 * Find the line item of the given identification in the EDI-BOT-3-message.
 	 *
 	 * @param itemid The identification of the line item.
 	 */
