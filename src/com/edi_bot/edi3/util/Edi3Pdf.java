@@ -18,10 +18,14 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.StringReader;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.security.Security;
 import java.security.cert.X509Certificate;
+import java.security.spec.MGF1ParameterSpec;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.SimpleDateFormat;
@@ -35,6 +39,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import javax.crypto.spec.OAEPParameterSpec;
+import javax.crypto.spec.PSource;
 import org.apache.fontbox.util.BoundingBox;
 import org.apache.pdfbox.cos.COSArray;
 import org.apache.pdfbox.cos.COSInteger;
@@ -75,18 +81,42 @@ import org.apache.xmpbox.schema.PDFAIdentificationSchema;
 import org.apache.xmpbox.xml.XmpSerializer;
 import org.bouncycastle.asn1.ASN1InputStream;
 import org.bouncycastle.asn1.ASN1Primitive;
+import org.bouncycastle.asn1.cms.CMSObjectIdentifiers;
 import org.bouncycastle.asn1.cms.ContentInfo;
+import org.bouncycastle.asn1.pkcs.PKCSObjectIdentifiers;
+import org.bouncycastle.asn1.pkcs.PrivateKeyInfo;
+import org.bouncycastle.asn1.x509.AlgorithmIdentifier;
+import org.bouncycastle.cert.X509CertificateHolder;
+import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter;
+import org.bouncycastle.cms.CMSAlgorithm;
+import org.bouncycastle.cms.CMSAuthEnvelopedData;
+import org.bouncycastle.cms.CMSAuthEnvelopedDataGenerator;
+import org.bouncycastle.cms.CMSEnvelopedData;
 import org.bouncycastle.cms.CMSException;
 import org.bouncycastle.cms.CMSProcessableByteArray;
 import org.bouncycastle.cms.CMSSignedData;
 import org.bouncycastle.cms.CMSSignedDataGenerator;
+import org.bouncycastle.cms.RecipientInformation;
+import org.bouncycastle.cms.RecipientInformationStore;
 import org.bouncycastle.cms.SignerInformation;
 import org.bouncycastle.cms.SignerInformationVerifier;
 import org.bouncycastle.cms.jcajce.JcaSignerInfoGeneratorBuilder;
 import org.bouncycastle.cms.jcajce.JcaSimpleSignerInfoVerifierBuilder;
+import org.bouncycastle.cms.jcajce.JceCMSContentEncryptorBuilder;
+import org.bouncycastle.cms.jcajce.JceKeyTransAuthEnvelopedRecipient;
+import org.bouncycastle.cms.jcajce.JceKeyTransEnvelopedRecipient;
+import org.bouncycastle.cms.jcajce.JceKeyTransRecipientInfoGenerator;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.bouncycastle.openssl.PEMKeyPair;
+import org.bouncycastle.openssl.PEMParser;
+import org.bouncycastle.openssl.jcajce.JcaPEMKeyConverter;
 import org.bouncycastle.operator.ContentSigner;
+import org.bouncycastle.operator.OutputAEADEncryptor;
+import org.bouncycastle.operator.OutputEncryptor;
+import org.bouncycastle.operator.jcajce.JcaAlgorithmParametersConverter;
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
 import org.bouncycastle.operator.jcajce.JcaDigestCalculatorProviderBuilder;
+import org.bouncycastle.operator.jcajce.JceAsymmetricKeyWrapper;
 
 /**
  * Renders an {@link Edi3} message as a PDF/A-3 that a person can read, and stores the JSON inside that PDF.
@@ -113,7 +143,7 @@ public class Edi3Pdf {
 	public static final String BOOKMARKTITLE = "Edi3";
 
 	/**
-	 * The filename of a EDI-BOT-3-JSON embedded in the PDF.
+	 * The filename of a Edi-Bot-3-JSON embedded in the PDF.
 	 */
 	public static final String FILENAMEEDI3 = "edi3.json";
 
@@ -427,6 +457,219 @@ public class Edi3Pdf {
 				throw new IOException(e);
 			}
 		}
+	}
+
+	/**
+	 * {@code true} when every signature on {@code pdf} was made with the private key of {@code publickey}
+	 * and the signed bytes are unchanged.
+	 * Returns {@code false} for an unsigned document, a different key, or a file whose signed bytes changed.
+	 * {@code pdf} must be the document opened from those signed bytes, for example with
+	 * {@link Edi3Pdf#deserializeBytes(byte[])}. Throws when {@code pdf} or {@code publickey} is {@code null}.
+	 */
+	public static boolean verify(PDDocument pdf, X509Certificate certificate) throws Exception {
+		if (pdf == null) {
+			throw new Exception("${ErrorMissing|${Edi3Pdf}}");
+		}
+		if (certificate == null) {
+			throw new Exception("${ErrorMissing|${Edi3PublicKey}}");
+		}
+		List<PDSignature> signatures = pdf.getSignatureDictionaries();
+		if (signatures == null || signatures.isEmpty()) {
+			return false;
+		}
+		byte[] file = loadedBytes(pdf);
+		SignerInformationVerifier verifier = new JcaSimpleSignerInfoVerifierBuilder().build(certificate);
+		boolean found = false;
+		int i = -1;
+		while (++i < signatures.size()) {
+			PDSignature signature = signatures.get(i);
+			if (!hasSignatureBytes(signature)) {
+				continue;
+			}
+			found = true;
+			if (!verifySignature(signature, file, verifier)) {
+				return false;
+			}
+		}
+		return found;
+	}
+
+	/**
+	 * RSA-OAEP with SHA-256 for the OAEP hash and for MGF1, which is what OpenSSL uses for {@code rsa_oaep_md:sha256}.
+	 */
+	protected static JceAsymmetricKeyWrapper getOaepWrapper(PublicKey key) throws Exception {
+		OAEPParameterSpec oaep = new OAEPParameterSpec("SHA-256", "MGF1", MGF1ParameterSpec.SHA256, PSource.PSpecified.DEFAULT);
+		AlgorithmIdentifier identifier = new JcaAlgorithmParametersConverter().getAlgorithmIdentifier(PKCSObjectIdentifiers.id_RSAES_OAEP, oaep);
+		return new JceAsymmetricKeyWrapper(identifier, key).setProvider(BouncyCastleProvider.PROVIDER_NAME);
+	}
+
+	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+	/**
+	 * Encrypts the given bytes with the public key of the business partner (if the business partner allows it).
+	 * The file is AES-256-GCM inside CMS, and the AES key is wrapped with RSA-OAEP SHA-256.
+	 * This is the same result as:
+	 * {@code openssl cms -encrypt -binary -stream -aes-256-gcm -in FILE.pdf -out FILE.enc -outform DER -recip CERTIFICATE.pem -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256}
+	 * A missing certificate returns {@code bytes} unchanged.
+	 *
+	 * @param bytes       The signed PDF.
+	 * @param certificate The public certificate of the receiver.
+	 * @return The encrypted bytes, or {@code bytes} when the receiver has no certificate.
+	 * @throws Exception When the certificate cannot be read or the encryption fails.
+	 */
+	public static byte[] encrypt(byte[] bytes, X509Certificate certificate) throws Exception {
+		if (bytes == null || bytes.length == 0 || certificate == null) {
+			return bytes;
+		}
+		if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {
+			Security.addProvider(new BouncyCastleProvider());
+		}
+		JceKeyTransRecipientInfoGenerator recipient = new JceKeyTransRecipientInfoGenerator(certificate, getOaepWrapper(certificate.getPublicKey()));
+		CMSAuthEnvelopedDataGenerator generator = new CMSAuthEnvelopedDataGenerator();
+		generator.addRecipientInfoGenerator(recipient);
+		OutputEncryptor encryptor = new JceCMSContentEncryptorBuilder(CMSAlgorithm.AES256_GCM).setProvider(BouncyCastleProvider.PROVIDER_NAME).build();
+		CMSAuthEnvelopedData enveloped = generator.generate(new CMSProcessableByteArray(bytes), (OutputAEADEncryptor) encryptor);
+		return enveloped.getEncoded();
+	}
+
+	/**
+	 * Decrypts the given bytes with the private key of this client.
+	 * This is the same result as:
+	 * {@code openssl cms -decrypt -binary -inform DER -inkey PRIVATEKEY.key -in FILE.enc -out FILE.pdf}
+	 */
+	public static byte[] decrypt(byte[] bytes, PrivateKey key) throws Exception {
+		if (bytes == null || bytes.length < 6 || key == null) {
+			return bytes;
+		}
+		if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {
+			Security.addProvider(new BouncyCastleProvider());
+		}
+		int max = (bytes.length > 1024 ? 1024 : bytes.length);
+		int i = 3;
+		while (++i < max) { // Necessary within the first 1024 bytes
+			if (bytes[i - 4] == '%' && bytes[i - 3] == 'P' && bytes[i - 2] == 'D' && bytes[i - 1] == 'F' && bytes[i] == '-') {
+				return bytes; // This document seems to be a PDF
+			}
+		}
+		ASN1InputStream asn1 = new ASN1InputStream(bytes);
+		try {
+			ASN1Primitive object;
+			try {
+				object = asn1.readObject();
+			} catch (IOException e) {
+				throw new Exception("${ErrorMismatch}" + (e.getMessage() == null ? "" : " / " + e.getMessage()));
+			}
+			if (object == null) {
+				throw new Exception("${ErrorMismatch}");
+			}
+			ContentInfo info = ContentInfo.getInstance(object);
+			RecipientInformationStore store;
+			boolean auth;
+			if (CMSObjectIdentifiers.authEnvelopedData.equals(info.getContentType())) {
+				store = new CMSAuthEnvelopedData(info).getRecipientInfos();
+				auth = true;
+			} else if (CMSObjectIdentifiers.envelopedData.equals(info.getContentType())) {
+				store = new CMSEnvelopedData(info).getRecipientInfos();
+				auth = false;
+			} else {
+				throw new Exception("${ErrorMismatch}");
+			}
+			Iterator<RecipientInformation> recipients = store.getRecipients().iterator();
+			while (recipients.hasNext()) {
+				RecipientInformation recipient = recipients.next();
+				try {
+					if (auth) {
+						JceKeyTransAuthEnvelopedRecipient opener = new JceKeyTransAuthEnvelopedRecipient(key);
+						opener.setProvider(BouncyCastleProvider.PROVIDER_NAME);
+						return recipient.getContent(opener);
+					}
+					JceKeyTransEnvelopedRecipient opener = new JceKeyTransEnvelopedRecipient(key);
+					opener.setProvider(BouncyCastleProvider.PROVIDER_NAME);
+					return recipient.getContent(opener);
+				} catch (Exception ignored) {
+				}
+			}
+			throw new Exception("${Error}");
+		} finally {
+			try {
+				asn1.close();
+			} catch (IOException ignored) {
+			}
+		}
+	}
+
+	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+	/**
+	 * The X.509 certificate in {@code pem}, or {@code null} when the PEM is a key without a certificate.
+	 */
+	public static X509Certificate getCertificate(String pem) throws Exception {
+		if (Edi3Util.toNull(pem, 0) == null) {
+			return null;
+		}
+		if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {
+			Security.addProvider(new BouncyCastleProvider());
+		}
+		PEMParser parser = new PEMParser(new StringReader(pem));
+		Object parsed = null;
+		try {
+			parsed = parser.readObject();
+		} finally {
+			try {
+				parser.close();
+			} catch (IOException ignored) {
+			}
+		}
+		if (parsed == null) {
+			return null;
+		}
+		if (parsed instanceof X509CertificateHolder) {
+			return new JcaX509CertificateConverter().getCertificate((X509CertificateHolder) parsed);
+		}
+		throw new Exception("${ErrorMismatch|${Edi3PublicKey} / " + parsed.getClass().getCanonicalName() + "}");
+	}
+
+	/**
+	 * Transform a *.pem-file into a private key.
+	 * Accepts {@code BEGIN PRIVATE KEY} and {@code BEGIN RSA PRIVATE KEY}.
+	 * {@code null} or blank text returns {@code null}.
+	 *
+	 * @param pem The PEM text.
+	 * @return The private key, or {@code null} when {@code pem} is blank.
+	 * @throws Exception When {@code pem} is not a private key.
+	 */
+	public static PrivateKey getPrivateKey(String pem) throws Exception {
+		if (Edi3Util.toNull(pem, 0) == null) {
+			return null;
+		}
+		if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {
+			Security.addProvider(new BouncyCastleProvider());
+		}
+		PEMParser parser = new PEMParser(new StringReader(pem));
+		Object parsed = null;
+		try {
+			parsed = parser.readObject();
+		} finally {
+			try {
+				parser.close();
+			} catch (IOException ignored) {
+			}
+		}
+		if (parsed == null) {
+			return null;
+		}
+		JcaPEMKeyConverter converter = new JcaPEMKeyConverter();
+		try {
+			if (parsed instanceof PrivateKeyInfo) {
+				return converter.getPrivateKey((PrivateKeyInfo) parsed);
+			}
+			if (parsed instanceof PEMKeyPair) {
+				return converter.getKeyPair((PEMKeyPair) parsed).getPrivate();
+			}
+		} catch (Exception e) {
+			throw new Exception("${ErrorMismatch|${Edi3PrivateKey}}" + (e.getMessage() == null ? "" : " / " + e.getMessage()));
+		}
+		throw new Exception("${ErrorMismatch|${Edi3PrivateKey}}");
 	}
 
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -2858,9 +3101,9 @@ public class Edi3Pdf {
 	}
 
 	/**
-	 * Reads the EDI-BOT-3-message back out of a PDF. The attachment whose name ends with {@code _edi3.json} wins.
+	 * Reads the Edi-Bot-3-message back out of a PDF. The attachment whose name ends with {@code _edi3.json} wins.
 	 * When there is none, the last {@code .json} attachment is tried. Returns {@code null} when the PDF is missing
-	 * or no JSON attachment can be read as a EDI-BOT-3-message.
+	 * or no JSON attachment can be read as a Edi-Bot-3-message.
 	 */
 	public static Edi3 getEdi3(PDDocument pdf) throws Exception {
 		if (pdf == null) {

@@ -1,5 +1,5 @@
 /**
- * Beans that make up one EDI-BOT-3 message: the document, its parties, its line items, its taxes and its extra fields.
+ * Beans that make up one Edi-Bot-3 message: the document, its parties, its line items, its taxes and its extra fields.
  *
  * <p>Start with {@link Edi3}. It is one document exchanged between a customer and a supplier,
  * such as an order, a dispatch note or an invoice. The document type is one of the {@code TYPE…} constants on that

@@ -1,21 +1,21 @@
-EDI-BOT-3 data format
+Edi-Bot-3 data format
 =
 
 What it is
 -
-EDI-BOT-3 is a simple definition of the business documents that two companies exchange, such as orders, order
+Edi-Bot-3 is a simple definition of the business documents that two companies exchange, such as orders, order
 confirmations and invoices.
 
 The aim is a connection to a business partner without a project for the IT department. When a company says "we
-communicate via EDI-BOT-3", the format and the transmission channels are already decided.
+communicate via Edi-Bot-3", the format and the transmission channels are already decided.
 
-Three kinds of reader use the same EDI-BOT-3-document:
+Three kinds of reader use the same Edi-Bot-3-document:
 
 - A person reads a PDF that looks like an ordinary business document.
 - An ERP system reads the same content as data, including the references to earlier documents.
-- An AI agent reads, in the EDI-BOT-HUB, what the partner requires, and can then build the connection.
+- An AI agent reads, in the Edi-Bot-Hub, what the partner requires, and can then build the connection.
 
-EDI-BOT-3 is a small interface between companies, and it still has room for the fields that one partnership needs.
+Edi-Bot-3 is a small interface between companies, and it still has room for the fields that one partnership needs.
 
 How it works
 -
@@ -36,23 +36,23 @@ How it works
 - JSON and PDF:
   - The message is JSON inside a PDF/A that a person can read. A program uses the JSON. An archive stores the PDF/A.
   - On the way to the partner, the PDF/A can be encrypted with the public key that the partner has published in the
-    EDI-BOT-HUB.
-  - The sender signs the PDF/A. The partner checks the signature with the sender's public key from the EDI-BOT-HUB.
+    Edi-Bot-Hub.
+  - The sender signs the PDF/A. The partner checks the signature with the sender's public key from the Edi-Bot-Hub.
   - A digital signature ensures that a received document was issued by the sender.
   - Through the build-in public key / private key infrastructure trust can be established easily.
-- The EDI-BOT-3-message travels by web service or by e-mail.
+- The Edi-Bot-3-message travels by web service or by e-mail.
   - A REST web service receives the signed PDF. When the receiver has published a public key, that PDF is encrypted.
   - By e-mail, the same PDF is the attachment.
   - Both channels are configured in the same way for every participant.
-- The clients to the EDI-BOT-3-network are open source.
+- The clients to the Edi-Bot-3-network are open source.
   - Download: https://github.com/edi-bot-com/edi3
   - The languages so far are Java 11 and Python 3.
 
-The central EDI-BOT-HUB
+The central Edi-Bot-Hub
 -
-A central EDI-BOT-HUB at https://hub.edi-bot.net coordinates the connection between the participants.
+A central Edi-Bot-Hub at https://hub.edi-bot.net coordinates the connection between the participants.
 
-- It holds all the communication parameters for every EDI-BOT-3 participant.
+- It holds all the communication parameters for every Edi-Bot-3 participant.
 - These communication parameters are available only through white-listing. So only an accepted partner can read them.
 - Further more very company chooses how it appears:
   - Hidden: the company is not listed. A partner that is already white-listed can still read its parameters.
@@ -68,7 +68,7 @@ A central EDI-BOT-HUB at https://hub.edi-bot.net coordinates the connection betw
 - A new public key or a new address, for example the mailbox that receives the messages, is published together with the
   time from which it is valid. A partner then uses the configuration that is valid when it sends.
 - A client checks the parameters before it sends, and so it uses the current key and the current address.
-- For an AI agent, the EDI-BOT-HUB is the source it needs in order to build a channel and the mapping of the
+- For an AI agent, the Edi-Bot-Hub is the source it needs in order to build a channel and the mapping of the
   extra-fields.
 - Use of https://hub.edi-bot.net is free of charge.
 - A company onboards itself.
@@ -79,7 +79,7 @@ Why is this a good idea?
 - A connection can be set up without an IT project.
 - The kernel of the message is small. Extra fields cover the special cases, and other participants can still read the
   basic fields.
-- Data that an AI system has taken from somewhere else can be written into an EDI-BOT-3 message and then taken over by
+- Data that an AI system has taken from somewhere else can be written into an Edi-Bot-3 message and then taken over by
   an ERP system.
 - One reader handles all 24 message types, because an order, a dispatch note and an invoice have the same shape.
 - A PDF/A is the message. Embedded in it a JSON holds the data for technical processes. The PDF has as digital signature
@@ -89,20 +89,20 @@ Why is this a good idea?
 - Each participant has a fixed party id, so both sides always name the same companies.
 - A line can point at the earlier document it belongs to. An invoice line can name its order line, and the link
   between the two documents is part of the data.
-- The extra fields a partner uses are published in the EDI-BOT-HUB, with an English description and a direction:
+- The extra fields a partner uses are published in the Edi-Bot-Hub, with an English description and a direction:
   inbound, outbound, or both. An agent maps the fields from that description. A private field whose id starts with "-"
   are removed before the message is sent, and the private note stays with the sender.
-- The EDI-BOT-HUB publishes the certificate and the parameters of the transmission channel with a validity period.
-- A client checks the EDI-BOT-HUB before it sends, so it always uses the key and the address that are valid.
+- The Edi-Bot-Hub publishes the certificate and the parameters of the transmission channel with a validity period.
+- A client checks the Edi-Bot-Hub before it sends, so it always uses the key and the address that are valid.
 - Security is paramount. So communication parameters are given only to white-listed partners.
-- The EDI-BOT-HUB is free of charge, and a company onboards itself.
+- The Edi-Bot-Hub is free of charge, and a company onboards itself.
 - The data-standard is very small, if only the basic fields are used.
 
 Hints
 -
 
 - The website of the project is https://edi-bot.com/edi3
-- The GitHub EDI-BOT-HUB is https://github.com/edi-bot-com/edi3
+- The GitHub Edi-Bot-Hub is https://github.com/edi-bot-com/edi3
 - We tried to use only the essential libraries.
 - To compile the project you need the following libraries:
   - gson-2.8.5.jar

@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * One line of an EDI-BOT-3 message: an article or a service, with its quantity, dates and price.
+ * One line of an Edi-Bot-3 message: an article or a service, with its quantity, dates and price.
  *
  * <p>The line id is unique inside the message. The article is identified by the customer's number, the
  * supplier's number, or both. The quantity is in {@link #getUnit()}. A quantity of 0 means the line is
@@ -25,22 +25,22 @@ import java.util.Map;
  */
 public class Edi3Item {
 	/**
-	 * The identification of the line item; this number must be unique within this message. 
-	 * Required. Cut to 32 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
+	 * The identification of the line item; this number must be unique within this message.
+	 * Required. Cut to 32 characters.
 	 */
 	private String ItemId = null;
 
 	/**
-	 * The identification of the line item; this number must be unique within this message. 
-	 * Required. Cut to 32 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
+	 * The identification of the line item; this number must be unique within this message.
+	 * Required. Cut to 32 characters.
 	 */
 	public void setItemId(String value) {
-		ItemId = Edi3Util.toId(value, 32);
+		ItemId = Edi3Util.toNull(value, 32);
 	}
 
 	/**
-	 * The identification of the line item; this number must be unique within this message. 
-	 * Required. Cut to 32 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
+	 * The identification of the line item; this number must be unique within this message.
+	 * Required. Cut to 32 characters.
 	 */
 	public String getItemId() {
 		return ItemId;
@@ -88,7 +88,7 @@ public class Edi3Item {
 	 * @param index When several parents share that type, which one to return. The first is 0. Omitted means 0.
 	 */
 	public Edi3Parent findParent(String type, int... index) {
-		type = Edi3Util.toId(type, 32);
+		type = Edi3Util.toIdUpper(type, 32);
 		if (type == null || Parents == null) {
 			return null;
 		}
@@ -116,7 +116,7 @@ public class Edi3Item {
 	 * @param itemid    Optional {@link Edi3Item#getItemId()} of the line in that message. Omitted leaves the line id unchanged.
 	 */
 	public Edi3Parent setParent(String type, String messageid, String... itemid) {
-		type = Edi3Util.toId(type, 32);
+		type = Edi3Util.toIdUpper(type, 32);
 		if (type == null || messageid == null) {
 			return null;
 		}
@@ -143,7 +143,7 @@ public class Edi3Item {
 	 * @param itemid    Optional line id in that earlier message.
 	 */
 	public Edi3Parent addParent(String type, String messageid, String... itemid) {
-		type = Edi3Util.toId(type, 32);
+		type = Edi3Util.toIdUpper(type, 32);
 		if (type == null || messageid == null) {
 			return null;
 		}

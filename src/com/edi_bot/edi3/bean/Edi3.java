@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * One EDI-BOT-3 message: the document a customer and a supplier exchange.
+ * One Edi-Bot-3 message: the document a customer and a supplier exchange.
  *
  * <p>Set {@link #setType} to one of the {@code TYPE…} constants, then the parties, the line items and,
  * when the type carries prices, the currency and the taxes. The same class is used for every message type.
@@ -27,14 +27,14 @@ import java.util.Set;
 public class Edi3 {
 	/**
 	 * Identifier of this data format. Required, and always {@link #FORMAT}.
-	 * Writers set it so a reader can tell an EDI-BOT-3 document from any other JSON.
+	 * Writers set it so a reader can tell an Edi-Bot-3 document from any other JSON.
 	 * The value is cut to 32 characters.
 	 */
 	protected String Format = FORMAT;
 
 	/**
 	 * Identifier of this data format. Required, and always {@link #FORMAT}.
-	 * Writers set it so a reader can tell an EDI-BOT-3 document from any other JSON.
+	 * Writers set it so a reader can tell an Edi-Bot-3 document from any other JSON.
 	 * The value is cut to 32 characters.
 	 */
 	public void setFormat(String value) {
@@ -43,7 +43,7 @@ public class Edi3 {
 
 	/**
 	 * Identifier of this data format. Required, and always {@link #FORMAT}.
-	 * Writers set it so a reader can tell an EDI-BOT-3 document from any other JSON.
+	 * Writers set it so a reader can tell an Edi-Bot-3 document from any other JSON.
 	 * The value is cut to 32 characters.
 	 */
 	public String getFormat() {
@@ -66,7 +66,7 @@ public class Edi3 {
 	 * The type of the document. Required. Restricted to the message types here: {@code #TYPE...}.
 	 */
 	public void setType(String value) {
-		Type = Edi3Util.toId(value, 32);
+		Type = Edi3Util.toIdUpper(value, 32);
 	}
 
 	/**
@@ -282,23 +282,23 @@ public class Edi3 {
 	/**
 	 * The uppercase 2-digit code of the language that is used all over the message. Values are restricted to the values
 	 * defined in ISO 639-1:2002: DE: German, EN: English, ES: Spanish, FR: French, ... (see ISO 639-1:2002 for all
-	 * possible values). Cut to 2 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
+	 * possible values). Cut to 2 characters.
 	 */
 	private String Language = null;
 
 	/**
 	 * The uppercase 2-digit code of the language that is used all over the message. Values are restricted to the values
 	 * defined in ISO 639-1:2002: DE: German, EN: English, ES: Spanish, FR: French, ... (see ISO 639-1:2002 for all
-	 * possible values). Cut to 2 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
+	 * possible values). Cut to 2 characters.
 	 */
 	public void setLanguage(String value) {
-		Language = Edi3Util.toId(value, 2);
+		Language = Edi3Util.toIdUpper(value, 2);
 	}
 
 	/**
 	 * The uppercase 2-digit code of the language that is used all over the message. Values are restricted to the values
 	 * defined in ISO 639-1:2002: DE: German, EN: English, ES: Spanish, FR: French, ... (see ISO 639-1:2002 for all
-	 * possible values). Cut to 2 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
+	 * possible values). Cut to 2 characters.
 	 */
 	public String getLanguage() {
 		return Language;
@@ -631,12 +631,12 @@ public class Edi3 {
 	}
 
 	/**
-	 * Find the line item of the given identification in the EDI-BOT-3-message.
+	 * Find the line item of the given identification in the Edi-Bot-3-message.
 	 *
 	 * @param itemid The identification of the line item.
 	 */
 	public Edi3Item findItem(String itemid) {
-		itemid = Edi3Util.toId(itemid, 32);
+		itemid = Edi3Util.toNull(itemid, 32);
 		if (itemid == null || Items == null) {
 			return null;
 		}
@@ -743,26 +743,23 @@ public class Edi3 {
 	/**
 	 * The currency that is used for the whole message. Values are restricted to the values defined in ISO 4217:2008:
 	 * CHF: Swiss Franks, EUR: € European Euros, GBP: £ Great Britain Pounds, USD: $ United States Dollars, ... (see ISO
-	 * 4217:2008 for all possible values). Cut to 3 characters. Only digits, characters ({@code A}-{@code Z}) and
-	 * {@code -} are allowed.
+	 * 4217:2008 for all possible values). Cut to 3 characters.
 	 */
 	private String Currency = null;
 
 	/**
 	 * The currency that is used for the whole message. Values are restricted to the values defined in ISO 4217:2008:
 	 * CHF: Swiss Franks, EUR: € European Euros, GBP: £ Great Britain Pounds, USD: $ United States Dollars, ... (see ISO
-	 * 4217:2008 for all possible values). Cut to 3 characters. Only digits, characters ({@code A}-{@code Z}) and
-	 * {@code -} are allowed.
+	 * 4217:2008 for all possible values). Cut to 3 characters.
 	 */
 	public void setCurrency(String value) {
-		Currency = Edi3Util.toId(value, 3);
+		Currency = Edi3Util.toIdUpper(value, 3);
 	}
 
 	/**
 	 * The currency that is used for the whole message. Values are restricted to the values defined in ISO 4217:2008:
 	 * CHF: Swiss Franks, EUR: € European Euros, GBP: £ Great Britain Pounds, USD: $ United States Dollars, ... (see ISO
-	 * 4217:2008 for all possible values). Cut to 3 characters. Only digits, characters ({@code A}-{@code Z}) and
-	 * {@code -} are allowed.
+	 * 4217:2008 for all possible values). Cut to 3 characters.
 	 */
 	public String getCurrency() {
 		return Currency;

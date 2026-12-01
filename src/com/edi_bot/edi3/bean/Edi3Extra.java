@@ -26,7 +26,7 @@ public abstract class Edi3Extra {
 	 * Use an {@code EXTRA…} constant, or an id both companies have agreed. The same id may occur more than once
 	 * in one list, which is why {@link Edi3Extras} can {@code add} as well as {@code set}.
 	 * An id that starts with {@link #PREFIXINTERNAL} stays on the sender's side.
-	 * Cut to 128 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
+	 * Cut to 128 characters.
 	 */
 	private String Extra = null;
 
@@ -35,7 +35,7 @@ public abstract class Edi3Extra {
 	 * Use an {@code EXTRA…} constant, or an id both companies have agreed. The same id may occur more than once
 	 * in one list, which is why {@link Edi3Extras} can {@code add} as well as {@code set}.
 	 * An id that starts with {@link #PREFIXINTERNAL} stays on the sender's side.
-	 * Cut to 128 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
+	 * Cut to 128 characters.
 	 */
 	public void setExtra(String value) {
 		Extra = Edi3Util.toId(value, 128);
@@ -46,7 +46,7 @@ public abstract class Edi3Extra {
 	 * Use an {@code EXTRA…} constant, or an id both companies have agreed. The same id may occur more than once
 	 * in one list, which is why {@link Edi3Extras} can {@code add} as well as {@code set}.
 	 * An id that starts with {@link #PREFIXINTERNAL} stays on the sender's side.
-	 * Cut to 128 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
+	 * Cut to 128 characters.
 	 */
 	public String getExtra() {
 		return Extra;
@@ -56,21 +56,21 @@ public abstract class Edi3Extra {
 	 * If the identification of the extra-data starts with this, the extra data field is only internally used and not
 	 * printed out or passed on to the business-partner.
 	 */
-	public final static String PREFIXINTERNAL = "-";
+	public final static String PREFIXINTERNAL = ".";
 
 	/**
-	 * If the identification of the extra-data starts with this, a namespace follows until th next {@code -}. 
+	 * If the identification of the extra-data starts with this, a namespace follows until the next {@code -}.
 	 * Namespaces are used to define extra-fields globally (not only for one company). All namespaces must be registered
-	 * with the <a href="https://hub.edi-bot.net">EDI-BOT-HUB (hub.edi-bot.net)</a> to avoid collisions in the
+	 * with the <a href="https://hub.edi-bot.net">Edi-Bot-Hub (hub.edi-bot.net)</a> to avoid collisions in the
 	 * identification of the extra-field. Contact <a href="mailto:namespace@edi-bot.net">namespace@edi-bot.net</a> to
 	 * get your own namespace.
 	 */
-	public final static String PREFIXNAMESPACE = "X-";
+	public final static String PREFIXNAMESPACE = "-";
 
 	/**
-	 * This is the prefix for the EDI-BOT-3-namespace.
+	 * This is the prefix for the Edi-Bot-3-namespace.
 	 */
-	public final static String PREFIXNAMESPACEEDI3 = PREFIXNAMESPACE + "EDI3-";
+	public final static String PREFIXNAMESPACEEDI3 = PREFIXNAMESPACE + "3" + PREFIXNAMESPACE;
 
 	/**
 	 * The identification of the extra-data {@link #getExtra()} that is the description of the article.
@@ -208,7 +208,7 @@ public abstract class Edi3Extra {
 	public final static String EXTRALENGTH = PREFIXNAMESPACEEDI3 + "LENGTH";
 
 	/**
-	 * The identification of the extra-data {@link #getExtra()} that is a phone number of a contact or of the company 
+	 * The identification of the extra-data {@link #getExtra()} that is a phone number of a contact or of the company
 	 * switchboard. The phone number should start with international prefix.
 	 */
 	public final static String EXTRAPHONE = PREFIXNAMESPACEEDI3 + "PHONE";
@@ -299,7 +299,7 @@ public abstract class Edi3Extra {
 	/**
 	 * Words printed with this extra. A colon in the text separates a caption from the value when you want both
 	 * in one string, for example {@code Colour: red}. The text of {@code [*]} is replaced with the content of this
-	 * Extra (e.g. the Amount). If no text is given, the value of {@link #getExtra()} or it's standard translation is 
+	 * Extra (e.g. the Amount). If no text is given, the value of {@link #getExtra()} or it's standard translation is
 	 * used follow by a colon and the content. Blank text is stored as {@code null}.
 	 */
 	private String Text = null;
@@ -307,7 +307,7 @@ public abstract class Edi3Extra {
 	/**
 	 * Words printed with this extra. A colon in the text separates a caption from the value when you want both
 	 * in one string, for example {@code Colour: red}. The text of {@code [*]} is replaced with the content of this
-	 * Extra (e.g. the Amount). If no text is given, the value of {@link #getExtra()} or it's standard translation is 
+	 * Extra (e.g. the Amount). If no text is given, the value of {@link #getExtra()} or it's standard translation is
 	 * used follow by a colon and the content. Blank text is stored as {@code null}.
 	 */
 	public void setText(String value) {
@@ -317,7 +317,7 @@ public abstract class Edi3Extra {
 	/**
 	 * Words printed with this extra. A colon in the text separates a caption from the value when you want both
 	 * in one string, for example {@code Colour: red}. The text of {@code [*]} is replaced with the content of this
-	 * Extra (e.g. the Amount). If no text is given, the value of {@link #getExtra()} or it's standard translation is 
+	 * Extra (e.g. the Amount). If no text is given, the value of {@link #getExtra()} or it's standard translation is
 	 * used follow by a colon and the content. Blank text is stored as {@code null}.
 	 */
 	public String getText() {

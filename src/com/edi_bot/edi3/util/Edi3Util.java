@@ -38,7 +38,7 @@ import java.util.Map;
 import java.util.TimeZone;
 
 /**
- * Reads and writes an EDI-BOT-3 message, and helps fill it correctly.
+ * Reads and writes an Edi-Bot-3 message, and helps fill it correctly.
  *
  * <p>Most callers need three methods. {@link #serializeJson} writes an {@link Edi3} as JSON.
  * {@link #deserializeJson} reads that JSON back. {@link #calc} fills the net, tax and gross amounts from the lines.
@@ -182,23 +182,60 @@ public class Edi3Util {
 		if (value == null) {
 			return null;
 		}
+		if (value.toLowerCase().startsWith("mailto:")) {
+			value = value.substring(7);
+		}
 		StringBuilder result = new StringBuilder();
+		boolean email1 = false;
+		boolean email2 = false;
+		boolean noemail = false;
 		char c;
 		int i = -1;
 		while (++i < value.length() && (maxlength == 0 || result.length() < maxlength)) {
 			c = value.charAt(i);
-			if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z')) {
+			if ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == '-' || c == '$') {
 				result.append(c);
-			} else if (c >= 'a' && c <= 'z') {
-				result.append(c + 'A' - 'a');
-			} else if (c == '-' || c == '.' || c == '_' || c == '/') {
+			} else if (c == '@') {
+				result.append('@');
+				if (!noemail) {
+					if (!email1 && i > 0) {
+						email1 = true;
+					} else {
+						noemail = true;
+					}
+				}
+			} else if (c == '.') {
+				result.append('.');
+				if (!noemail && email1) {
+					email2 = true;
+				}
+			} else if (c == '/') {
 				result.append('-');
 			} // Ignore unallowed characters
 		}
 		if (result.length() == 0) {
 			return null;
 		}
+		if (!noemail && email1 && email2) { // This is an email-address => lower case
+			return result.toString().toLowerCase();
+		}
 		return result.toString();
+	}
+
+	/**
+	 * Turns free text into an id. Letters become upper case, digits are kept, every other character is dropped.
+	 * The result is cut to {@code maxlength} when that is greater than 0. Returns {@code null} when nothing remains.
+	 * Document types, languages and currency codes pass through here, so {@code "en"} becomes {@code EN}.
+	 *
+	 * @param value     The text.
+	 * @param maxlength Maximum length, or 0 to keep every character that was kept.
+	 */
+	public static String toIdUpper(String value, int maxlength) {
+		value = toId(value, maxlength);
+		if (value != null) {
+			value = value.toUpperCase();
+		}
+		return value;
 	}
 
 	/**
@@ -605,7 +642,7 @@ public class Edi3Util {
 	 * Other type strings are kept, but they have no translated label and {@link #isCustomerOut} does not know who sends them.
 	 */
 	public static boolean isTypeStandard(String type) {
-		type = Edi3Util.toId(type, 32);
+		type = Edi3Util.toIdUpper(type, 32);
 		if (type == null) {
 			return false;
 		}
@@ -687,17 +724,16 @@ public class Edi3Util {
 
 	/**
 	 * Text to print for a country code.
-	 * Blank input returns an empty string. When {@code value} is a standard extra id, the result is the placeholder
-	 * <code>${Edi3CountryOption…}</code>, which {@link #translate} can replace. Any other value, including an ISO country
-	 * code such as {@code DE}, is returned trimmed and without a placeholder.
+	 * Blank input returns an empty string. When {@code value} has 2 characters <code>${Edi3CountryOption…}</code>,
+	 * which {@link #format(String, String)} can replace. Any other value is returned trimmed and without a placeholder.
 	 */
 	public static String toCountryVerbal(String value) {
 		value = toNull(value, 0);
 		if (value == null) {
 			return "";
 		}
-		if (isExtraStandard(value)) {
-			return "${" + OPTIONCOUNTRY + value + "}";
+		if (value.length() == 2) {
+			return "${" + OPTIONCOUNTRY + value.toUpperCase() + "}";
 		}
 		return value;
 	}
@@ -707,7 +743,7 @@ public class Edi3Util {
 	 * The code is already the label. This method does not wrap a translation placeholder.
 	 */
 	public static String toCurrencyVerbal(String value) {
-		value = toId(value, 3);
+		value = toIdUpper(value, 3);
 		if (value == null) {
 			return "";
 		}
@@ -730,6 +766,22 @@ public class Edi3Util {
 	}
 
 	/**
+	 * Text to print for a language code.
+	 * Blank input returns an empty string. When {@code value} has 2 characters <code>${Edi3LanguageOption…}</code>,
+	 * which {@link #format(String, String)} can replace. Any other value is returned trimmed and without a placeholder.
+	 */
+	public static String toLanguageVerbal(String value) {
+		value = toNull(value, 0);
+		if (value == null) {
+			return "";
+		}
+		if (value.length() == 2) {
+			return "${" + OPTIONLANGUAGE + value.toUpperCase() + "}";
+		}
+		return value;
+	}
+
+	/**
 	 * Label of a message type. A standard type becomes <code>${Edi3TypeOption…}</code> so {@link #translate} can turn
 	 * {@code ORDER} into "Order". Any other type is returned unchanged. Blank input returns an empty string.
 	 */
@@ -739,7 +791,7 @@ public class Edi3Util {
 			return "";
 		}
 		if (isTypeStandard(value)) {
-			return "${" + OPTIONTYPE + value + "}";
+			return "${" + OPTIONTYPE + toIdUpper(value, 32) + "}";
 		}
 		return value;
 	}
@@ -789,7 +841,7 @@ public class Edi3Util {
 	 * @param taxpayerid Used when neither the address nor the e-mail yields an id.
 	 */
 	public static String calcPartyId(String country, String postalcode, String city, String street, String email, String taxpayerid) {
-		String hash = toId((city == null ? "" : city.toUpperCase().replace("Ä", "AE").replace("Ö", "OE").replace("Ü", "UE").replace("ß", "SS")) + (street == null ? null : street.toUpperCase().replace("Ä", "AE").replace("Ö", "OE").replace("Ü", "UE").replace("ß", "SS").replace("STREET", "ST").replace("STRASSE", "ST").replace("STR", "ST")), 0);
+		String hash = toIdUpper((city == null ? "" : city.toUpperCase().replace("Ä", "AE").replace("Ö", "OE").replace("Ü", "UE").replace("ß", "SS")) + (street == null ? null : street.toUpperCase().replace("Ä", "AE").replace("Ö", "OE").replace("Ü", "UE").replace("ß", "SS").replace("STREET", "ST").replace("STRASSE", "ST").replace("STR", "ST").replace("-", "").replace(".", "").replace("_", "").replace("@", "")), 0);
 		if (hash != null) {
 			try {
 				MessageDigest sha1 = MessageDigest.getInstance("SHA-1");
@@ -802,9 +854,9 @@ public class Edi3Util {
 						condensed[i % 2] = (byte) (condensed[i % 2] ^ digest[i]);
 					}
 				}
-				country = toId(country, 2);
+				country = toIdUpper(country, 2);
 				country = (country == null ? "" : country);
-				postalcode = toId(postalcode, 5);
+				postalcode = toIdUpper(postalcode, 5);
 				postalcode = (postalcode == null ? "" : postalcode);
 				return country + postalcode + new String(Base64.getEncoder().encode(condensed)).substring(0, 16 - country.length() - postalcode.length());
 			} catch (Exception ignore) {

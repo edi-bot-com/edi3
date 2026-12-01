@@ -4,7 +4,7 @@ import com.edi_bot.edi3.util.Edi3Util;
 import java.util.Calendar;
 
 /**
- * A EDI-BOT-3 acknowledgement: the answer to sending a EDI-BOT-3-message via web service, sending via e-mail doesn't
+ * A Edi-Bot-3 acknowledgement: the answer to sending a Edi-Bot-3-message via web service, sending via e-mail doesn't
  * yield a response.
  *
  * @author Copyright edi-bot.com, All rights reserved.
@@ -12,14 +12,14 @@ import java.util.Calendar;
 public class Edi3Response {
 	/**
 	 * Identifier of this data format. Required, and always {@link Edi3#FORMAT}.
-	 * Writers set it so a reader can tell an EDI-BOT-3 document from any other JSON.
+	 * Writers set it so a reader can tell an Edi-Bot-3 document from any other JSON.
 	 * The value is cut to 32 characters.
 	 */
 	protected String Format = Edi3.FORMAT;
 
 	/**
 	 * Identifier of this data format. Required, and always {@link Edi3#FORMAT}.
-	 * Writers set it so a reader can tell an EDI-BOT-3 document from any other JSON.
+	 * Writers set it so a reader can tell an Edi-Bot-3 document from any other JSON.
 	 * The value is cut to 32 characters.
 	 */
 	public void setFormat(String value) {
@@ -28,7 +28,7 @@ public class Edi3Response {
 
 	/**
 	 * Identifier of this data format. Required, and always {@link Edi3#FORMAT}.
-	 * Writers set it so a reader can tell an EDI-BOT-3 document from any other JSON.
+	 * Writers set it so a reader can tell an Edi-Bot-3 document from any other JSON.
 	 * The value is cut to 32 characters.
 	 */
 	public String getFormat() {
@@ -46,7 +46,7 @@ public class Edi3Response {
 	 * The type of the acknowledged document. Copied from the message sent. Required.
 	 */
 	public void setType(String value) {
-		Type = Edi3Util.toId(value, 32);
+		Type = Edi3Util.toIdUpper(value, 32);
 	}
 
 	/**

@@ -4,7 +4,7 @@ import com.edi_bot.edi3.bean.Edi3Extra;
 import com.edi_bot.edi3.util.Edi3Util;
 
 /**
- * The definition of an extra field that is used by a party in the EDI-BOT-HUB.
+ * The definition of an extra field that is used by a party in the Edi-Bot-Hub.
  *
  * @author Copyright edi-bot.com, All rights reserved.
  */

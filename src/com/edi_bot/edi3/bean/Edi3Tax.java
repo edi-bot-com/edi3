@@ -17,26 +17,26 @@ import java.util.Map;
  */
 public class Edi3Tax {
 	/**
-     * Id of this rate inside the message. Required. Lines store the same id in their tax field.
-     * {@link Edi3#setTax} fills {@code X} plus the percent when the caller passes no id, so 19 becomes {@code X19}.
-     * Cut to 32 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
-     */
+	 * Id of this rate inside the message. Required. Lines store the same id in their tax field.
+	 * {@link Edi3#setTax} fills {@code X} plus the percent when the caller passes no id, so 19 becomes {@code X19}.
+	 * Cut to 32 characters.
+	 */
 	private String TaxId = null;
 
 	/**
-     * Id of this rate inside the message. Required. Lines store the same id in their tax field.
-     * {@link Edi3#setTax} fills {@code X} plus the percent when the caller passes no id, so 19 becomes {@code X19}.
-     * Cut to 32 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
-     */
+	 * Id of this rate inside the message. Required. Lines store the same id in their tax field.
+	 * {@link Edi3#setTax} fills {@code X} plus the percent when the caller passes no id, so 19 becomes {@code X19}.
+	 * Cut to 32 characters.
+	 */
 	public void setTaxId(String value) {
 		TaxId = Edi3Util.toId(value, 32);
 	}
 
 	/**
-     * Id of this rate inside the message. Required. Lines store the same id in their tax field.
-     * {@link Edi3#setTax} fills {@code X} plus the percent when the caller passes no id, so 19 becomes {@code X19}.
-     * Cut to 32 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
-     */
+	 * Id of this rate inside the message. Required. Lines store the same id in their tax field.
+	 * {@link Edi3#setTax} fills {@code X} plus the percent when the caller passes no id, so 19 becomes {@code X19}.
+	 * Cut to 32 characters.
+	 */
 	public String getTaxId() {
 		return TaxId;
 	}
@@ -44,23 +44,23 @@ public class Edi3Tax {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-     * Wording printed next to the rate, for example "VAT" or "reduced rate".
-     * Blank text is stored as {@code null}. The percentage is still {@link #getPercent()}.
-     */
+	 * Wording printed next to the rate, for example "VAT" or "reduced rate".
+	 * Blank text is stored as {@code null}. The percentage is still {@link #getPercent()}.
+	 */
 	private String TaxText = null;
 
 	/**
-     * Wording printed next to the rate, for example "VAT" or "reduced rate".
-     * Blank text is stored as {@code null}. The percentage is still {@link #getPercent()}.
-     */
+	 * Wording printed next to the rate, for example "VAT" or "reduced rate".
+	 * Blank text is stored as {@code null}. The percentage is still {@link #getPercent()}.
+	 */
 	public void setTaxText(String value) {
 		TaxText = Edi3Util.toNull(value, 0);
 	}
 
 	/**
-     * Wording printed next to the rate, for example "VAT" or "reduced rate".
-     * Blank text is stored as {@code null}. The percentage is still {@link #getPercent()}.
-     */
+	 * Wording printed next to the rate, for example "VAT" or "reduced rate".
+	 * Blank text is stored as {@code null}. The percentage is still {@link #getPercent()}.
+	 */
 	public String getTaxText() {
 		return TaxText;
 	}
@@ -68,23 +68,23 @@ public class Edi3Tax {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-     * Rate in percentage points. 19 means nineteen percent. 0 is allowed and means no tax is added.
-     * Rounded to 6 decimal places.
-     */
+	 * Rate in percentage points. 19 means nineteen percent. 0 is allowed and means no tax is added.
+	 * Rounded to 6 decimal places.
+	 */
 	private double Percent = 0;
 
 	/**
-     * Rate in percentage points. 19 means nineteen percent. 0 is allowed and means no tax is added.
-     * Rounded to 6 decimal places.
-     */
+	 * Rate in percentage points. 19 means nineteen percent. 0 is allowed and means no tax is added.
+	 * Rounded to 6 decimal places.
+	 */
 	public void setPercent(double value) {
 		Percent = Edi3Util.round(value, 6);
 	}
 
 	/**
-     * Rate in percentage points. 19 means nineteen percent. 0 is allowed and means no tax is added.
-     * Rounded to 6 decimal places.
-     */
+	 * Rate in percentage points. 19 means nineteen percent. 0 is allowed and means no tax is added.
+	 * Rounded to 6 decimal places.
+	 */
 	public double getPercent() {
 		return Percent;
 	}
@@ -92,23 +92,23 @@ public class Edi3Tax {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-     * Net amount, in {@link Edi3#getCurrency()}, on which this rate is calculated.
-     * {@link com.edi_bot.edi3.util.Edi3Util#calc} overwrites this with the sum of the lines and extras that use this tax id.
-     */
+	 * Net amount, in {@link Edi3#getCurrency()}, on which this rate is calculated.
+	 * {@link com.edi_bot.edi3.util.Edi3Util#calc} overwrites this with the sum of the lines and extras that use this tax id.
+	 */
 	private double NetAmount = 0;
 
 	/**
-     * Net amount, in {@link Edi3#getCurrency()}, on which this rate is calculated.
-     * {@link com.edi_bot.edi3.util.Edi3Util#calc} overwrites this with the sum of the lines and extras that use this tax id.
-     */
+	 * Net amount, in {@link Edi3#getCurrency()}, on which this rate is calculated.
+	 * {@link com.edi_bot.edi3.util.Edi3Util#calc} overwrites this with the sum of the lines and extras that use this tax id.
+	 */
 	public void setNetAmount(double value) {
 		NetAmount = Edi3Util.round(value, 6);
 	}
 
 	/**
-     * Net amount, in {@link Edi3#getCurrency()}, on which this rate is calculated.
-     * {@link com.edi_bot.edi3.util.Edi3Util#calc} overwrites this with the sum of the lines and extras that use this tax id.
-     */
+	 * Net amount, in {@link Edi3#getCurrency()}, on which this rate is calculated.
+	 * {@link com.edi_bot.edi3.util.Edi3Util#calc} overwrites this with the sum of the lines and extras that use this tax id.
+	 */
 	public double getNetAmount() {
 		return NetAmount;
 	}
@@ -116,23 +116,23 @@ public class Edi3Tax {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-     * Tax amount for this rate across the whole document, in {@link Edi3#getCurrency()}.
-     * {@link com.edi_bot.edi3.util.Edi3Util#calc} sets it to the net amount times the percent, divided by 100.
-     */
+	 * Tax amount for this rate across the whole document, in {@link Edi3#getCurrency()}.
+	 * {@link com.edi_bot.edi3.util.Edi3Util#calc} sets it to the net amount times the percent, divided by 100.
+	 */
 	private double TaxAmount = 0;
 
 	/**
-     * Tax amount for this rate across the whole document, in {@link Edi3#getCurrency()}.
-     * {@link com.edi_bot.edi3.util.Edi3Util#calc} sets it to the net amount times the percent, divided by 100.
-     */
+	 * Tax amount for this rate across the whole document, in {@link Edi3#getCurrency()}.
+	 * {@link com.edi_bot.edi3.util.Edi3Util#calc} sets it to the net amount times the percent, divided by 100.
+	 */
 	public void setTaxAmount(double value) {
 		TaxAmount = Edi3Util.round(value, 6);
 	}
 
 	/**
-     * Tax amount for this rate across the whole document, in {@link Edi3#getCurrency()}.
-     * {@link com.edi_bot.edi3.util.Edi3Util#calc} sets it to the net amount times the percent, divided by 100.
-     */
+	 * Tax amount for this rate across the whole document, in {@link Edi3#getCurrency()}.
+	 * {@link com.edi_bot.edi3.util.Edi3Util#calc} sets it to the net amount times the percent, divided by 100.
+	 */
 	public double getTaxAmount() {
 		return TaxAmount;
 	}
@@ -140,8 +140,8 @@ public class Edi3Tax {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-     * Extra fields attached to this tax rate, for a remark the invoice must show next to the rate.
-     */
+	 * Extra fields attached to this tax rate, for a remark the invoice must show next to the rate.
+	 */
 	private Edi3Extras Extras = null;
 
 	/**

@@ -21,8 +21,8 @@ public class ExampleClient extends Edi3Client {
 	 */
 	public static void main(String[] args) throws Exception {
 		if (args.length != 3) {
-			System.out.println("This is an example client for EDI-BOT3-messaging.");
-			System.out.println("1. argument: The path to the outbound folder containing EDI-BOT-3-JSON-files to be sent.");
+			System.out.println("This is an example client for Edi-Bot3-messaging.");
+			System.out.println("1. argument: The path to the outbound folder containing Edi-Bot-3-JSON-files to be sent.");
 			System.out.println("2. argument: The path to the inbound folder. Here we will put received messages (PDF+JSON).");
 			System.exit(-1);
 			return;
@@ -57,7 +57,7 @@ public class ExampleClient extends Edi3Client {
 							throw new Exception("File could not be read as JSON.");
 						}
 
-						byte[] bytes = client.send(edi); // Sending the file to the EDI-BOT-3-network
+						byte[] bytes = client.send(edi); // Sending the file to the Edi-Bot-3-network
 
 						FileOutputStream fos = new FileOutputStream(new File(outfiles[i].getParentFile(), "sent-" + outfiles[i].getName().substring(0, outfiles[i].getName().length() - 5) + ".pdf"));
 						fos.write(bytes);
@@ -73,7 +73,7 @@ public class ExampleClient extends Edi3Client {
 			}
 		}
 
-		// Receiving EDI-BOT-3-PDFs via e-mail
+		// Receiving Edi-Bot-3-PDFs via e-mail
 		int count = 0;
 		byte[] bytes;
 		while (++count <= 3 && (bytes = client.receiveEmail()) != null) { // Receiving max. 3 e-mails using the client
@@ -82,10 +82,10 @@ public class ExampleClient extends Edi3Client {
 			String partnerpartyid = null;
 			Edi3Hub hub = null;
 			try {
-				bytes = client.decrypt(bytes); // If there is a private key decrypt the bytes of the PDF first
+				bytes = Edi3Pdf.decrypt(bytes, Edi3Pdf.getPrivateKey(client.getPrivatePem())); // If there is a private key decrypt the bytes of the PDF first
 
 				pdf = Edi3Pdf.deserializeBytes(bytes);
-				edi = Edi3Pdf.getEdi3(pdf); // Retrieving the embedded EDI-BOT-3-JSON file
+				edi = Edi3Pdf.getEdi3(pdf); // Retrieving the embedded Edi-Bot-3-JSON file
 				if (edi == null) {
 					throw new Exception("Missing edi-bot-3.json.");
 				}
@@ -109,9 +109,9 @@ public class ExampleClient extends Edi3Client {
 				}
 				hub = client.getHub(partnerpartyid);
 				if (hub == null) {
-					throw new Exception("Partner '" + partnerpartyid + "' not found in the EDI-BOT-HUB.");
+					throw new Exception("Partner '" + partnerpartyid + "' not found in the Edi-Bot-Hub.");
 				}
-				if (hub.getPublicPem() != null && !client.verify(pdf, hub)) {
+				if (hub.getPublicPem() != null && !Edi3Pdf.verify(pdf, Edi3Pdf.getCertificate(hub.getPublicPem()))) {
 					throw new Exception("Verification of the signature failed.");
 				}
 			} catch (Exception e) {
@@ -130,55 +130,55 @@ public class ExampleClient extends Edi3Client {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The ID of the party using this client at <a href="https://hub.edi-bot.net">EDI-BOT-HUB (hub.edi-bot.net)</a>.
+	 * The ID of the party using this client at <a href="https://hub.edi-bot.net">Edi-Bot-Hub (hub.edi-bot.net)</a>.
 	 */
 	@Override
 	public String getPartyId() {
-		// TODO: Put here the party ID you got from the EDI-BOT-HUB https://hub.edi-bot.net
+		// TODO: Put here the party ID you got from the Edi-Bot-Hub https://hub.edi-bot.net
 		return null;
 	}
 
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The username of the client at the <a href="https://hub.edi-bot.net">EDI-BOT-HUB (hub.edi-bot.net)</a>.
+	 * The username of the client at the <a href="https://hub.edi-bot.net">Edi-Bot-Hub (hub.edi-bot.net)</a>.
 	 */
 	@Override
 	protected String getHubUsername() {
-		// TODO: Put here the username you got from the EDI-BOT-HUB https://hub.edi-bot.net
+		// TODO: Put here the username you got from the Edi-Bot-Hub https://hub.edi-bot.net
 		return null;
 	}
 
 	/**
-	 * The password of the client at the <a href="https://hub.edi-bot.net">EDI-BOT-HUB (hub.edi-bot.net)</a>.
+	 * The password of the client at the <a href="https://hub.edi-bot.net">Edi-Bot-Hub (hub.edi-bot.net)</a>.
 	 */
 	@Override
 	protected String getHubPassword() {
-		// TODO: Put here the password you got from the EDI-BOT-HUB https://hub.edi-bot.net
+		// TODO: Put here the password you got from the Edi-Bot-Hub https://hub.edi-bot.net
 		return null;
 	}
 
 	/**
-	 * If there is a store for EDI-BOT-HUB information of the partners, this delivers the stored EDI-BOT-HUB data.
+	 * If there is a store for Edi-Bot-Hub information of the partners, this delivers the stored Edi-Bot-Hub data.
 	 *
 	 * @param partnerpartyid The unique ID of the business partner.
 	 */
 	@Override
 	public Edi3Hub loadHub(String partnerpartyid) {
-		// In this example we don't store EDI-BOT-HUB information. 
-		// For a resilient implementation you should store it to enable a working application even if the EDI-BOT-HUB is 
+		// In this example we don't store Edi-Bot-Hub information. 
+		// For a resilient implementation you should store it to enable a working application even if the Edi-Bot-Hub is 
 		// not online.
 		return null;
 	}
 
 	/**
-	 * If there is a store for EDI-BOT-HUB information of the partners, this stores new data in it.
+	 * If there is a store for Edi-Bot-Hub information of the partners, this stores new data in it.
 	 *
-	 * @param hub The EDI-BOT-HUB information of the partner.
+	 * @param hub The Edi-Bot-Hub information of the partner.
 	 */
 	@Override
 	public void storeHub(Edi3Hub hub) {
-		// In this example we don't store EDI-BOT-HUB information. 
+		// In this example we don't store Edi-Bot-Hub information. 
 	}
 
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -188,7 +188,7 @@ public class ExampleClient extends Edi3Client {
 	 * ({@code null}=skipped). If the file has more than 1 MB, the logo is rejected, to keep the PDF small.
 	 */
 	@Override
-	protected byte[] getLogo() {
+	public byte[] getLogo() {
 		// Put here the bytes of the *.png-file of your logo. This logo appears
 		return null;
 	}
@@ -198,14 +198,14 @@ public class ExampleClient extends Edi3Client {
 	 * partners for checking the signature and encrypting ({@code null}=no signature will be applied and no encrypting).
 	 * The contents should look like "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----". This key must fit
 	 * the {@link #getPrivatePem()} below and it is published at
-	 * <a href="https://hub.edi-bot.net">EDI-BOT-HUB (hub.edi-bot.net)</a>.
+	 * <a href="https://hub.edi-bot.net">Edi-Bot-Hub (hub.edi-bot.net)</a>.
 	 * To generate a public key your have to build the private key (here "mycertificate.key") first:
 	 * Linux or MacOS: {@code openssl genrsa -out mycertificate.key 4096}
 	 * After that you can generate the public key (here "mycertificate.pem"):
 	 * Linux or MacOS: {@code openssl rsa -in mycertificate.key -outform PEM -pubout -out mycertificate.pem}
 	 */
 	@Override
-	protected String getPublicPem() {
+	public String getPublicPem() {
 		// This example doesn't use signatures and encryption.
 		return null;
 	}
@@ -218,7 +218,7 @@ public class ExampleClient extends Edi3Client {
 	 * At {@link #getPublicPem()} you find a description how to generate the private and the public key.
 	 */
 	@Override
-	protected String getPrivatePem() {
+	public String getPrivatePem() {
 		// This example doesn't use signatures and encryption.
 		return null;
 	}
@@ -230,7 +230,7 @@ public class ExampleClient extends Edi3Client {
 	 */
 	@Override
 	protected String getSendEmail() {
-		// TODO: Put the e-mail-address you use for sending the EDI-BOT-3-messages here.
+		// TODO: Put the e-mail-address you use for sending the Edi-Bot-3-messages here.
 		return null;
 	}
 
@@ -238,7 +238,7 @@ public class ExampleClient extends Edi3Client {
 	 * The (optional) URL of the server used to send e-mails ({@code null}=no sending of e-mails possible).
 	 */
 	@Override
-	protected String getSendUrl() {
+	protected String getSendEmailUrl() {
 		// TODO: Put the URL of your SMTP-server here.
 		return null;
 	}
@@ -247,7 +247,7 @@ public class ExampleClient extends Edi3Client {
 	 * The (optional) type of the server used to send e-mails ({@code 0}=no sending of e-mails possible).
 	 */
 	@Override
-	protected int getSendType() {
+	protected int getSendEmailType() {
 		// TODO: Put the port of your SMTP-server here.
 		return SENDTYPE465;
 	}
@@ -256,7 +256,7 @@ public class ExampleClient extends Edi3Client {
 	 * The (optional) username of the server used to send e-mails ({@code null}=no sending of e-mails possible).
 	 */
 	@Override
-	protected String getSendUsername() {
+	protected String getSendEmailUsername() {
 		// TODO: Put the username you have on your SMTP-server here.
 		return null;
 	}
@@ -265,7 +265,7 @@ public class ExampleClient extends Edi3Client {
 	 * The (optional) password of the server used to send e-mails ({@code null}=no sending of e-mails possible).
 	 */
 	@Override
-	protected String getSendPassword() {
+	protected String getSendEmailPassword() {
 		// TODO: Put the password you have on your SMTP-server here.
 		return null;
 	}
@@ -277,7 +277,7 @@ public class ExampleClient extends Edi3Client {
 	 */
 	@Override
 	protected String getReceiveEmail() {
-		// TODO: Put the e-mail-address you use for receiving the EDI-BOT-3-messages here.
+		// TODO: Put the e-mail-address you use for receiving the Edi-Bot-3-messages here.
 		return getSendEmail(); // This is often the same as getSendEmail()
 	}
 
@@ -285,16 +285,16 @@ public class ExampleClient extends Edi3Client {
 	 * The (optional) URL of the server to receive e-mails from ({@code null}=no receiving of e-mails possible).
 	 */
 	@Override
-	protected String getReceiveUrl() {
+	protected String getReceiveEmailUrl() {
 		// TODO: Put the URL of your IMAP/POP3-server here.
-		return getSendUrl(); // This is often the same as getSendUrl()
+		return getSendEmailUrl(); // This is often the same as getSendUrl()
 	}
 
 	/**
 	 * The (optional) port of the server to receive e-mails from ({@code 0}=no receiving of e-mails possible).
 	 */
 	@Override
-	protected int getReceiveType() {
+	protected int getReceiveEmailType() {
 		// TODO: Put the port of your IMAP/POP3-server here.
 		return RECEIVETYPE993; // IMAP + TLS
 	}
@@ -303,25 +303,25 @@ public class ExampleClient extends Edi3Client {
 	 * The (optional) username of the server to receive e-mails from ({@code null}=no receiving of e-mails possible).
 	 */
 	@Override
-	protected String getReceiveUsername() {
+	protected String getReceiveEmailUsername() {
 		// TODO: Put the port of your IMAP/POP3-server here.
-		return getSendUsername(); // This is often the same as getSendUsername()
+		return getSendEmailUsername(); // This is often the same as getSendUsername()
 	}
 
 	/**
 	 * The (optional) password of the server to receive e-mails from ({@code null}=no receiving of e-mails possible).
 	 */
 	@Override
-	protected String getReceivePassword() {
+	protected String getReceiveEmailPassword() {
 		// TODO: Put the port of your IMAP/POP3-server here.
-		return getSendPassword(); // This is often the same as getSendPassword()
+		return getSendEmailPassword(); // This is often the same as getSendPassword()
 	}
 
 	/**
 	 * The (optional) folder to receive e-mails from ({@code null}=no receiving of e-mails possible).
 	 */
 	@Override
-	protected String getReceiveFolder() {
+	protected String getReceiveEmailFolder() {
 		// TODO: Put the folder of your IMAP/POP3-server here.
 		return "INBOX";
 	}
@@ -334,7 +334,7 @@ public class ExampleClient extends Edi3Client {
 	 * web service is found to push messages to.
 	 */
 	@Override
-	protected String getPushUrl() {
+	protected String getReceiveUrl() {
 		// We don't use pushing in this example
 		return null;
 	}
@@ -344,7 +344,7 @@ public class ExampleClient extends Edi3Client {
 	 * is used only to tell the partners, which IPs the firewall should open (outbound at the partner).
 	 */
 	@Override
-	protected String getPushIps() {
+	protected String getIps() {
 		return null;
 	}
 
@@ -353,7 +353,7 @@ public class ExampleClient extends Edi3Client {
 	 * This is used only to tell the partners how to get access to the web service to push messages to.
 	 */
 	@Override
-	protected String getPushUsername() {
+	protected String getReceiveUrlUsername() {
 		return null;
 	}
 
@@ -362,14 +362,14 @@ public class ExampleClient extends Edi3Client {
 	 * This is used only to tell the partners how to get access to the web service to push messages to.
 	 */
 	@Override
-	protected String getPushPassword() {
+	protected String getReceiveUrlPassword() {
 		return null;
 	}
 
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The (optional) URL of the web service of the EDI-BOT-3-provider this client pulls EDI-BOT-3-messages from
+	 * The (optional) URL of the web service of the Edi-Bot-3-provider this client pulls Edi-Bot-3-messages from
 	 * ({@code null}=no pulling possible). Pulled messages are always unencrypted because encyption is handled by the
 	 * web service delivering the data.
 	 * With reliable messaging this URL only pulls the next message without deleting it from the server. Call
@@ -377,7 +377,7 @@ public class ExampleClient extends Edi3Client {
 	 * This enables reliable messaging with the server because no message can be lost if a server wents down during
 	 * transmissions. Reliabable messaging is enabled, when {@link #getPullAcknowledgeUrl()} is filled with a URL for
 	 * acknowledgement.
-	 * Without reliable messaging, EDI-BOT-3-messages are deleted from the queue after they were pulled. Nevertheless
+	 * Without reliable messaging, Edi-Bot-3-messages are deleted from the queue after they were pulled. Nevertheless
 	 * {@link #acknowledgePull(Edi3Response)} can be called to be sure.
 	 */
 	protected String getPullUrl() {
@@ -386,7 +386,7 @@ public class ExampleClient extends Edi3Client {
 	}
 
 	/**
-	 * The (optional) URL of the web service for the acknowledgement of the last pulled EDI-BOT-3-message
+	 * The (optional) URL of the web service for the acknowledgement of the last pulled Edi-Bot-3-message
 	 * ({@code null}=no reliable messaging is possible). With reliable messaging enabled, every pulled message must be
 	 * acknowledged using {@link #acknowledgePull(Edi3Response)}, so the next message can be pulled.
 	 */

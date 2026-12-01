@@ -53,7 +53,7 @@ public class Edi3Extras {
 	 * The text extra with this id, or {@code null} when this parent has none. The id match ignores case.
 	 *
 	 * @param extra The ID of the feature to find (case-insensitive).
-	 * @param index     If there are several candidates, return the candidate at this index (starting at 0).
+	 * @param index If there are several candidates, return the candidate at this index (starting at 0).
 	 */
 	public Edi3ExtraText findText(String extra, int... index) {
 		if (extra == null || Texts == null) {
@@ -76,8 +76,8 @@ public class Edi3Extras {
 	 * Stores words under this id. An existing text with the same id is overwritten. Otherwise one is added. Returns {@code null} when the id is missing.
 	 *
 	 * @param extra The ID of the feature to set (case-insensitive).
-	 * @param text      The verbal description of this feature.
-	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
+	 * @param text  The verbal description of this feature.
+	 * @param sort  The (optional) index of this feature in the sequence in ascending order.
 	 */
 	public Edi3ExtraText setText(String extra, String text, int... sort) {
 		if (extra == null) {
@@ -100,8 +100,8 @@ public class Edi3Extras {
 	 * Appends another text extra, even when this id is already used. Use this when the same remark id occurs twice. Returns {@code null} when the id is missing.
 	 *
 	 * @param extra The ID of the feature to add.
-	 * @param text      The verbal description of this feature.
-	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
+	 * @param text  The verbal description of this feature.
+	 * @param sort  The (optional) index of this feature in the sequence in ascending order.
 	 */
 	public Edi3ExtraText addText(String extra, String text, int... sort) {
 		if (extra == null) {
@@ -148,7 +148,7 @@ public class Edi3Extras {
 	 * The identifier extra with this id, or {@code null} when this parent has none. The id match ignores case.
 	 *
 	 * @param extra The ID of the feature to find (case-insensitive).
-	 * @param index     If there are several candidates, return the candidate at this index (starting at 0).
+	 * @param index If there are several candidates, return the candidate at this index (starting at 0).
 	 */
 	public Edi3ExtraId findId(String extra, int... index) {
 		if (extra == null || Ids == null) {
@@ -171,9 +171,9 @@ public class Edi3Extras {
 	 * Stores a code under this id, for example a GTIN. An existing entry with the same id is overwritten. Returns {@code null} when the feature id is missing.
 	 *
 	 * @param extra The ID of the feature to set (case-insensitive).
-	 * @param text      The verbal description of this feature.
-	 * @param id        The identification.
-	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
+	 * @param text  The verbal description of this feature.
+	 * @param id    The identification.
+	 * @param sort  The (optional) index of this feature in the sequence in ascending order.
 	 */
 	public Edi3ExtraId setId(String extra, String text, String id, int... sort) {
 		if (extra == null) {
@@ -197,9 +197,9 @@ public class Edi3Extras {
 	 * Appends another identifier extra, even when this id is already used. Returns {@code null} when the feature id is missing.
 	 *
 	 * @param extra The ID of the feature to add.
-	 * @param text      The verbal description of this feature.
-	 * @param id        The identification.
-	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
+	 * @param text  The verbal description of this feature.
+	 * @param id    The identification.
+	 * @param sort  The (optional) index of this feature in the sequence in ascending order.
 	 */
 	public Edi3ExtraId addId(String extra, String text, String id, int... sort) {
 		if (extra == null) {
@@ -247,7 +247,7 @@ public class Edi3Extras {
 	 * The measured number with this id, or {@code null}. A weight or a length lives here. A sum of money is an amount.
 	 *
 	 * @param extra The ID of the feature to find (case-insensitive).
-	 * @param index     If there are several candidates, return the candidate at this index (starting at 0).
+	 * @param index If there are several candidates, return the candidate at this index (starting at 0).
 	 */
 	public Edi3ExtraValue findValue(String extra, int... index) {
 		if (extra == null || Values == null) {
@@ -270,10 +270,10 @@ public class Edi3Extras {
 	 * Stores a measured number under this id. An existing entry with the same id is overwritten. The number is not added to the price.
 	 *
 	 * @param extra The ID of the feature to set (case-insensitive).
-	 * @param text      The verbal description of this feature.
-	 * @param value     The value.
-	 * @param unit      The unit. If a fixed unit from {@link Edi3Item} is used, the defined unit is assumed.
-	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
+	 * @param text  The verbal description of this feature.
+	 * @param value The value.
+	 * @param unit  The unit. If a fixed unit from {@link Edi3Item} is used, the defined unit is assumed.
+	 * @param sort  The (optional) index of this feature in the sequence in ascending order.
 	 */
 	public Edi3ExtraValue setValue(String extra, String text, double value, String unit, int... sort) {
 		if (extra == null) {
@@ -298,10 +298,10 @@ public class Edi3Extras {
 	 * Appends another measured number, even when this id is already used. The number is not added to the price.
 	 *
 	 * @param extra The ID of the feature to add.
-	 * @param text      The verbal description of this feature.
-	 * @param value     The value.
-	 * @param unit      The unit. If a fixed unit from {@link Edi3Item} is used, the defined unit is assumed.
-	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
+	 * @param text  The verbal description of this feature.
+	 * @param value The value.
+	 * @param unit  The unit. If a fixed unit from {@link Edi3Item} is used, the defined unit is assumed.
+	 * @param sort  The (optional) index of this feature in the sequence in ascending order.
 	 */
 	public Edi3ExtraValue addValue(String extra, String text, double value, String unit, int... sort) {
 		if (extra == null) {
@@ -350,7 +350,7 @@ public class Edi3Extras {
 	 * The date extra with this id, or {@code null}.
 	 *
 	 * @param extra The ID of the feature to find (case-insensitive).
-	 * @param index     If there are several candidates, return the candidate at this index (starting at 0).
+	 * @param index If there are several candidates, return the candidate at this index (starting at 0).
 	 */
 	public Edi3ExtraDate findDate(String extra, int... index) {
 		if (extra == null || Dates == null) {
@@ -373,9 +373,9 @@ public class Edi3Extras {
 	 * Stores a day under this id. An existing entry with the same id is overwritten. A missing time of day means the end of that day once the JSON is read back.
 	 *
 	 * @param extra The ID of the feature to set (case-insensitive).
-	 * @param text      The verbal description of this feature.
-	 * @param date      The date.
-	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
+	 * @param text  The verbal description of this feature.
+	 * @param date  The date.
+	 * @param sort  The (optional) index of this feature in the sequence in ascending order.
 	 */
 	public Edi3ExtraDate setDate(String extra, String text, Calendar date, int... sort) {
 		if (extra == null) {
@@ -399,9 +399,9 @@ public class Edi3Extras {
 	 * Appends another date extra, even when this id is already used.
 	 *
 	 * @param extra The ID of the feature to add.
-	 * @param text      The verbal description of this feature.
-	 * @param date      The amount.
-	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
+	 * @param text  The verbal description of this feature.
+	 * @param date  The amount.
+	 * @param sort  The (optional) index of this feature in the sequence in ascending order.
 	 */
 	public Edi3ExtraDate addDate(String extra, String text, Calendar date, int... sort) {
 		if (extra == null) {
@@ -453,7 +453,7 @@ public class Edi3Extras {
 	 * The monetary extra with this id, or {@code null}. The sum is added to the net when the document is calculated.
 	 *
 	 * @param extra The ID of the feature to find (case-insensitive).
-	 * @param index     If there are several candidates, return the candidate at this index (starting at 0).
+	 * @param index If there are several candidates, return the candidate at this index (starting at 0).
 	 */
 	public Edi3ExtraAmount findAmount(String extra, int... index) {
 		if (extra == null || Amounts == null) {
@@ -475,11 +475,11 @@ public class Edi3Extras {
 	/**
 	 * Stores a sum of money under this id, in the currency of the message. An existing entry with the same id is overwritten. The sum is the whole amount, not a unit price.
 	 *
-	 * @param extra The ID of the feature to set (case-insensitive).
-	 * @param text      The verbal description of this feature.
-	 * @param amount    The amount.
-	 * @param taxid     The id of the tax to apply to this amount.
-	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
+	 * @param extra  The ID of the feature to set (case-insensitive).
+	 * @param text   The verbal description of this feature.
+	 * @param amount The amount.
+	 * @param taxid  The id of the tax to apply to this amount.
+	 * @param sort   The (optional) index of this feature in the sequence in ascending order.
 	 */
 	public Edi3ExtraAmount setAmount(String extra, String text, double amount, String taxid, int... sort) {
 		if (extra == null) {
@@ -503,11 +503,11 @@ public class Edi3Extras {
 	/**
 	 * Appends another sum of money, even when this id is already used. Each sum is added to the net.
 	 *
-	 * @param extra The ID of the feature to add.
-	 * @param text      The verbal description of this feature.
-	 * @param amount    The amount.
-	 * @param taxid     The id of the tax to apply to this amount.
-	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
+	 * @param extra  The ID of the feature to add.
+	 * @param text   The verbal description of this feature.
+	 * @param amount The amount.
+	 * @param taxid  The id of the tax to apply to this amount.
+	 * @param sort   The (optional) index of this feature in the sequence in ascending order.
 	 */
 	public Edi3ExtraAmount addAmount(String extra, String text, double amount, String taxid, int... sort) {
 		if (extra == null) {
@@ -556,7 +556,7 @@ public class Edi3Extras {
 	 * The link with this id, or {@code null}.
 	 *
 	 * @param extra The ID of the feature to find (case-insensitive).
-	 * @param index     If there are several candidates, return the candidate at this index (starting at 0).
+	 * @param index If there are several candidates, return the candidate at this index (starting at 0).
 	 */
 	public Edi3ExtraUrl findUrl(String extra, int... index) {
 		if (extra == null || Urls == null) {
@@ -579,9 +579,9 @@ public class Edi3Extras {
 	 * Stores a link under this id. An existing entry with the same id is overwritten. The PDF prints it as a clickable caption.
 	 *
 	 * @param extra The ID of the feature to set (case-insensitive).
-	 * @param text      The verbal description of this feature.
-	 * @param url       The URL.
-	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
+	 * @param text  The verbal description of this feature.
+	 * @param url   The URL.
+	 * @param sort  The (optional) index of this feature in the sequence in ascending order.
 	 */
 	public Edi3ExtraUrl setUrl(String extra, String text, String url, int... sort) {
 		if (extra == null) {
@@ -605,9 +605,9 @@ public class Edi3Extras {
 	 * Appends another link, even when this id is already used.
 	 *
 	 * @param extra The ID of the feature to add.
-	 * @param text      The verbal description of this feature.
-	 * @param url       The URL.
-	 * @param sort      The (optional) index of this feature in the sequence in ascending order.
+	 * @param text  The verbal description of this feature.
+	 * @param url   The URL.
+	 * @param sort  The (optional) index of this feature in the sequence in ascending order.
 	 */
 	public Edi3ExtraUrl addUrl(String extra, String text, String url, int... sort) {
 		if (extra == null) {
@@ -630,7 +630,7 @@ public class Edi3Extras {
 	 * The extra with this id, from any of the six lists. Use this when you know the id but not whether it was stored as text, id, value, date, amount or URL. Returns {@code null} when nothing matches. The id match ignores case.
 	 *
 	 * @param extra The ID of the feature to find (case-insensitive).
-	 * @param index     If there are several candidates, return the candidate at this index (starting at 0).
+	 * @param index If there are several candidates, return the candidate at this index (starting at 0).
 	 */
 	public Edi3Extra find(String extra, int... index) {
 		if (extra == null || Amounts == null) {

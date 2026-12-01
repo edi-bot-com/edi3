@@ -7,31 +7,27 @@ import java.util.Calendar;
 import java.util.List;
 
 /**
- * The information about a party that can be retrieved from the 
- * <a href="https://hub.edi-bot.net">EDI-BOT-HUB (hub.edi-bot.net)</a>.
+ * The information about a party that can be retrieved from the
+ * <a href="https://hub.edi-bot.net">Edi-Bot-Hub (hub.edi-bot.net)</a>.
  *
  * @author Copyright edi-bot.com, All rights reserved.
  */
 public class Edi3Hub {
 	/**
-	 * Stable ID of this party in the exchange.
-	 * This ID has to be used in {@link Edi3#getCustomer()} and {@link Edi3#getSupplier()} to uniquely identify customer 
-	 * and supplier. The identification is assigned to the party by the 
-	 * <a href="https://hub.edi-bot.net">EDI-BOT-HUB (hub.edi-bot.net)</a>. It normally resembles the URL of the 
-	 * party's website in upper case and with {@code -} instead of {@code .} (So {@code www.edi-bot.com} would become 
-	 * {@code EDI-BOT-COM}).
-	 * Required. Cut to 32 characters. Only digits, upper case characters and {@code -} ar allowed.
+	 * Stable ID of this location in the exchange.
+	 * For {@link Edi3#getCustomer()} and {@link Edi3#getSupplier()} this has to be the identification assigned
+	 * to this party by the <a href="https://hub.edi-bot.net">Edi-Bot-Hub (hub.edi-bot.net)</a>. It normally
+	 * resembles the URL of the party's website without {@code www.} (So {@code www.edi-bot.com} would become
+	 * {@code edi-bot.com}. Required. Cut to 32 characters.
 	 */
 	private String PartyId = null;
 
 	/**
-	 * Stable ID of this party in the exchange.
-	 * This ID has to be used in {@link Edi3#getCustomer()} and {@link Edi3#getSupplier()} to uniquely identify customer 
-	 * and supplier. The identification is assigned to the party by the 
-	 * <a href="https://hub.edi-bot.net">EDI-BOT-HUB (hub.edi-bot.net)</a>. It normally resembles the URL of the 
-	 * party's website in upper case and with {@code -} instead of {@code .} (So {@code www.edi-bot.com} would become 
-	 * {@code EDI-BOT-COM}).
-	 * Required. Cut to 32 characters. Only digits, upper case characters and {@code -} ar allowed.
+	 * Stable ID of this location in the exchange.
+	 * For {@link Edi3#getCustomer()} and {@link Edi3#getSupplier()} this has to be the identification assigned
+	 * to this party by the <a href="https://hub.edi-bot.net">Edi-Bot-Hub (hub.edi-bot.net)</a>. It normally
+	 * resembles the URL of the party's website without {@code www.} (So {@code www.edi-bot.com} would become
+	 * {@code edi-bot.com}. Required. Cut to 32 characters.
 	 */
 	public void setPartyId(String value) {
 		PartyId = Edi3Util.toId(value, 32);
@@ -39,11 +35,11 @@ public class Edi3Hub {
 
 	/**
 	 * Stable ID of this party in the exchange.
-	 * This ID has to be used in {@link Edi3#getCustomer()} and {@link Edi3#getSupplier()} to uniquely identify customer 
-	 * and supplier. The identification is assigned to the party by the 
-	 * <a href="https://hub.edi-bot.net">EDI-BOT-HUB (hub.edi-bot.net)</a>. It normally resembles the URL of the 
-	 * party's website in upper case and with {@code -} instead of {@code .} (So {@code www.edi-bot.com} would become 
-	 * {@code EDI-BOT-COM}).
+	 * This ID has to be used in {@link Edi3#getCustomer()} and {@link Edi3#getSupplier()} to uniquely identify customer
+	 * and supplier. The identification is assigned to the party by the
+	 * <a href="https://hub.edi-bot.net">Edi-Bot-Hub (hub.edi-bot.net)</a>. It normally resembles the URL of the
+	 * party's website in upper case and with {@code -} instead of {@code .} (So {@code www.edi-bot.com} would become
+	 * {@code Edi-Bot-COM}).
 	 * Required. Cut to 32 characters. Only digits, upper case characters and {@code -} ar allowed.
 	 */
 	public String getPartyId() {
@@ -248,13 +244,13 @@ public class Edi3Hub {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The E-mail of the company. Contact this e-mail if verbal communication is necessary. Several addresses are 
+	 * The E-mail of the company. Contact this e-mail if verbal communication is necessary. Several addresses are
 	 * separated by spaces. The value is stored in lower case.
 	 */
 	private String Email = null;
 
 	/**
-	 * The E-mail of the company. Contact this e-mail if verbal communication is necessary. Several addresses are 
+	 * The E-mail of the company. Contact this e-mail if verbal communication is necessary. Several addresses are
 	 * separated by spaces. The value is stored in lower case.
 	 */
 	public void setEmail(String value) {
@@ -262,7 +258,7 @@ public class Edi3Hub {
 	}
 
 	/**
-	 * The E-mail of the company. Contact this e-mail if verbal communication is necessary. Several addresses are 
+	 * The E-mail of the company. Contact this e-mail if verbal communication is necessary. Several addresses are
 	 * separated by spaces. The value is stored in lower case.
 	 */
 	public String getEmail() {
@@ -296,112 +292,52 @@ public class Edi3Hub {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The URL of the web service, where the EDI-BOT-3-message should be pushed to. If EDI-BOT-3-messages cannot be sent 
-	 * via web services to this party at the moment this field is {@code null}.
+	 * The currently valid, public certificate to check the signatures of this party on Edi-Bot-3-messages the party
+	 * sent and to encrypt Edi-Bot-3 messages that are sent to this party.
+	 * The contents should look like "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----".
 	 */
-	private String PushUrl = null;
+	private String PublicPem = null;
 
 	/**
-	 * The URL of the web service, where the EDI-BOT-3-message should be pushed to. If EDI-BOT-3-messages cannot be sent 
-	 * via web services to this party at the moment this field is {@code null}.
+	 * The public certificate to check the signatures of this party on Edi-Bot-3-messages the party sent and to encrypt
+	 * Edi-Bot-3 messages that are sent to this party.
+	 * The contents should look like "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----".
 	 */
-	public void setPushUrl(String value) {
-		PushUrl = Edi3Util.toNull(value, 0);
+	public void setPublicPem(String value) {
+		PublicPem = Edi3Util.toNull(value, 0);
 	}
 
 	/**
-	 * The URL of the web service, where the EDI-BOT-3-message should be pushed to. If EDI-BOT-3-messages cannot be sent 
-	 * via web services to this party at the moment this field is {@code null}.
+	 * The public certificate to check the signatures of this party on Edi-Bot-3-messages the party sent and to encrypt
+	 * Edi-Bot-3 messages that are sent to this party.
+	 * The contents should look like "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----".
 	 */
-	public String getPushUrl() {
-		return PushUrl;
-	}
-
-	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
-	/**
-	 * The (optional) username for the URL.
-	 */
-	private String PushUsername = null;
-
-	/**
-	 * The (optional) username for the URL.
-	 */
-	public void setPushUsername(String value) {
-		PushUsername = Edi3Util.toNull(value, 0);
-	}
-
-	/**
-	 * The (optional) username for the URL.
-	 */
-	public String getPushUsername() {
-		return PushUsername;
+	public String getPublicPem() {
+		return PublicPem;
 	}
 
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The (optional) password for the URL.
-	 */
-	private String PushPassword = null;
-
-	/**
-	 * The (optional) password for the URL.
-	 */
-	public void setPushPassword(String value) {
-		PushPassword = Edi3Util.toNull(value, 0);
-	}
-
-	/**
-	 * The (optional) password for the URL.
-	 */
-	public String getPushPassword() {
-		return PushPassword;
-	}
-
-	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
-	/**
-	 * A space-separated list of IP addresses, the party is using to receive and to send EDI-BOT-3 messages. This value
-	 * can be used to adjust the firewall of the client.
-	 */
-	private String PushIps = null;
-
-	/**
-	 * A space-separated list of IP addresses, the party is using to receive and to send EDI-BOT-3 messages. This value
-	 * can be used to adjust the firewall of the client.
-	 */
-	public void setPushIps(String value) {
-		PushIps = Edi3Util.toNull(value, 0);
-	}
-
-	/**
-	 * A space-separated list of IP addresses, the party is using to receive and to send EDI-BOT-3 messages. This value
-	 * can be used to adjust the firewall of the client.
-	 */
-	public String getPushIps() {
-		return PushIps;
-	}
-
-	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
-	/**
-	 * The e-mail-address, where the EDI-BOT-3-messages should be sent too. Multiple e-mail-addresses can be separated by 
-	 * a space. If EDI-BOT-3-messages cannot be sent via e-mail to this party at the moment this field is {@code null}.
+	 * The e-mail-address, where the Edi-Bot-3-messages should be sent too. Multiple e-mail-addresses can be separated
+	 * by a space. If Edi-Bot-3-messages cannot be sent via e-mail to this party at the moment this field is
+	 * {@code null}.
 	 */
 	private String ReceiveEmail = null;
 
 	/**
-	 * The e-mail-address, where the EDI-BOT-3-messages should be sent too. Multiple e-mail-addresses can be separated by 
-	 * a space. If EDI-BOT-3-messages cannot be sent via e-mail to this party at the moment this field is {@code null}.
+	 * The e-mail-address, where the Edi-Bot-3-messages should be sent too. Multiple e-mail-addresses can be separated
+	 * by a space. If Edi-Bot-3-messages cannot be sent via e-mail to this party at the moment this field is
+	 * {@code null}.
 	 */
 	public void setReceiveEmail(String value) {
 		ReceiveEmail = Edi3Util.toNull(value, 0);
 	}
 
 	/**
-	 * The e-mail-address, where the EDI-BOT-3-messages should be sent too. Multiple e-mail-addresses can be separated by 
-	 * a space. If EDI-BOT-3-messages cannot be sent via e-mail to this party at the moment this field is {@code null}.
+	 * The e-mail-address, where the Edi-Bot-3-messages should be sent too. Multiple e-mail-addresses can be separated
+	 * by a space. If Edi-Bot-3-messages cannot be sent via e-mail to this party at the moment this field is
+	 * {@code null}.
 	 */
 	public String getReceiveEmail() {
 		return ReceiveEmail;
@@ -410,28 +346,91 @@ public class Edi3Hub {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The currently valid, public certificate to check the signatures of this party on EDI-BOT-3-messages the party 
-	 * sent and to encrypt EDI-BOT-3 messages that are sent to this party.
-	 * The contents should look like "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----".
+	 * The URL of the web service, where the Edi-Bot-3-messages are received by this party. If Edi-Bot-3-messages cannot
+	 * be sent via web services to this party at the moment this field is {@code null}.
 	 */
-	private String PublicPem = null;
+	private String ReceiveUrl = null;
 
 	/**
-	 * The public certificate to check the signatures of this party on EDI-BOT-3-messages the party sent and to encrypt
-	 * EDI-BOT-3 messages that are sent to this party.
-	 * The contents should look like "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----".
+	 * The URL of the web service, where the Edi-Bot-3-messages are received by this party. If Edi-Bot-3-messages cannot
+	 * be sent via web services to this party at the moment this field is {@code null}.
 	 */
-	public void setPublicPem(String value) {
-		PublicPem = Edi3Util.toNull(value, 0);
+	public void setReceiveUrl(String value) {
+		ReceiveUrl = Edi3Util.toNull(value, 0);
 	}
 
 	/**
-	 * The public certificate to check the signatures of this party on EDI-BOT-3-messages the party sent and to encrypt
-	 * EDI-BOT-3 messages that are sent to this party.
-	 * The contents should look like "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----".
+	 * The URL of the web service, where the Edi-Bot-3-messages are received by this party. If Edi-Bot-3-messages cannot
+	 * be sent via web services to this party at the moment this field is {@code null}.
 	 */
-	public String getPublicPem() {
-		return PublicPem;
+	public String getReceiveUrl() {
+		return ReceiveUrl;
+	}
+
+	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+	/**
+	 * The (optional) username for the URL.
+	 */
+	private String ReceiveUrlUsername = null;
+
+	/**
+	 * The (optional) username for the URL.
+	 */
+	public void setReceiveUrlUsername(String value) {
+		ReceiveUrlUsername = Edi3Util.toNull(value, 0);
+	}
+
+	/**
+	 * The (optional) username for the URL.
+	 */
+	public String getReceiveUrlUsername() {
+		return ReceiveUrlUsername;
+	}
+
+	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+	/**
+	 * The (optional) password for the URL.
+	 */
+	private String ReceiveUrlPassword = null;
+
+	/**
+	 * The (optional) password for the URL.
+	 */
+	public void setReceiveUrlPassword(String value) {
+		ReceiveUrlPassword = Edi3Util.toNull(value, 0);
+	}
+
+	/**
+	 * The (optional) password for the URL.
+	 */
+	public String getReceiveUrlPassword() {
+		return ReceiveUrlPassword;
+	}
+
+	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+	/**
+	 * A space-separated list of IP addresses, the party is using to receive and to send Edi-Bot-3 messages. This value
+	 * can be used to adjust the firewall of the client.
+	 */
+	private String Ips = null;
+
+	/**
+	 * A space-separated list of IP addresses, the party is using to receive and to send Edi-Bot-3 messages. This value
+	 * can be used to adjust the firewall of the client.
+	 */
+	public void setIps(String value) {
+		Ips = Edi3Util.toNull(value, 0);
+	}
+
+	/**
+	 * A space-separated list of IP addresses, the party is using to receive and to send Edi-Bot-3 messages. This value
+	 * can be used to adjust the firewall of the client.
+	 */
+	public String getIps() {
+		return Ips;
 	}
 
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

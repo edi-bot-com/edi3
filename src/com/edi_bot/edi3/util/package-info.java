@@ -1,5 +1,5 @@
 /**
- * Tools that read and write an EDI-BOT-3 message as JSON and render the same message as a PDF.
+ * Tools that read and write an Edi-Bot-3 message as JSON and render the same message as a PDF.
  *
  * <p>{@link Edi3Util} is the library most callers need first.
  * {@link Edi3Util#serializeJson(Edi3) serializeJson} and

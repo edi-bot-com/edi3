@@ -25,7 +25,7 @@ public class Edi3Parent {
 	 * The type of the parent document. Required. Restricted to the message types listed in {@link Edi3}.
 	 */
 	public void setType(String value) {
-		Type = Edi3Util.toId(value, 32);
+		Type = Edi3Util.toIdUpper(value, 32);
 	}
 
 	/**
@@ -62,22 +62,22 @@ public class Edi3Parent {
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 	/**
-	 * The identification of the line item in the previous document to which the current line item relates to. 
-	 * Required. Cut to 32 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
+	 * The identification of the line item in the previous document to which the current line item relates to.
+	 * Required. Cut to 32 characters.
 	 */
 	private String ItemId = null;
 
 	/**
-	 * The identification of the line item in the previous document to which the current line item relates to. 
-	 * Required. Cut to 32 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
+	 * The identification of the line item in the previous document to which the current line item relates to.
+	 * Required. Cut to 32 characters.
 	 */
 	public void setItemId(String value) {
-		ItemId = Edi3Util.toId(value, 32);
+		ItemId = Edi3Util.toNull(value, 32);
 	}
 
 	/**
-	 * The identification of the line item in the previous document to which the current line item relates to. 
-	 * Required. Cut to 32 characters. Only digits, characters ({@code A}-{@code Z}) and {@code -} are allowed.
+	 * The identification of the line item in the previous document to which the current line item relates to.
+	 * Required. Cut to 32 characters.
 	 */
 	public String getItemId() {
 		return ItemId;
